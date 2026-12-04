@@ -37,8 +37,9 @@ export const ui = {
     'hero.role': 'Développeur Web',
     'hero.tagline':
       "Étudiant en BTS SIO option SLAM au lycée Carcouët, à la recherche " +
-      "d'un stage. Je conçois des sites et applications web, du " +
-      "front-end jusqu'à la base de données.",
+      "d'un stage. Passionné par le développement web, je conçois des sites " +
+      "et applications du front-end jusqu'à la base de données, et je suis " +
+      "heureux de voir chaque projet prendre vie.",
     'hero.available': "Disponible pour un stage",
     'hero.cta.projects': 'Voir mes projets',
     'hero.cta.stage': 'Mon stage',
@@ -62,7 +63,9 @@ export const ui = {
       "En dehors des cours, je code mes propres projets (jeu en JavaScript, " +
       "site vitrine en Next.js/Three.js) pour explorer des technologies " +
       "que je ne vois pas en classe, et je suis une veille régulière sur " +
-      "les outils de développement assistés par IA.",
+      "les outils de développement assistés par IA. Coder me rend heureux : " +
+      "chaque bug résolu et chaque fonctionnalité qui voit le jour me " +
+      "donnent envie d'aller plus loin.",
     'about.formation.title': 'Formation',
     'about.formation.bts': 'BTS SIO — option SLAM',
     'about.formation.bts.detail': 'Lycée Carcouët, Nantes · en cours, promotion 2027',
@@ -186,8 +189,9 @@ export const ui = {
     'hero.role': 'Web Developer',
     'hero.tagline':
       "A BTS SIO (SLAM track) student at lycée Carcouët, looking for an " +
-      "internship. I build websites and web apps, from the front end " +
-      "down to the database.",
+      "internship. Passionate about web development, I build websites and " +
+      "web apps from the front end down to the database, and I'm happy to " +
+      "see every project come to life.",
     'hero.available': 'Available for an internship',
     'hero.cta.projects': 'View my projects',
     'hero.cta.stage': 'My internship',
@@ -210,7 +214,8 @@ export const ui = {
       "Outside of class, I build my own projects (a JavaScript game, a " +
       "landing page in Next.js/Three.js) to explore technologies I don't " +
       "see in school, and I keep a regular watch on AI-assisted " +
-      "development tools.",
+      "development tools. Coding makes me happy: every bug fixed and " +
+      "every feature shipped makes me want to go further.",
     'about.formation.title': 'Education',
     'about.formation.bts': 'BTS SIO — SLAM track',
     'about.formation.bts.detail': 'Lycée Carcouët, Nantes · in progress, class of 2027',
