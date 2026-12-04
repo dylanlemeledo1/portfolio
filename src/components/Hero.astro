@@ -20,7 +20,7 @@ const t = useTranslations(lang);
 
     <p class="hero-greeting">{t('hero.greeting')}</p>
     <h1 id="hero-title" class="hero-name">{SITE.name}</h1>
-    <p class="hero-role">{t('hero.role')}</p>
+    <p class="hero-role gradient-text">{t('hero.role')}</p>
     <p class="hero-tagline">{t('hero.tagline')}</p>
 
     <div class="hero-cta">
@@ -69,11 +69,22 @@ const t = useTranslations(lang);
     transform: translateX(-50%);
     width: min(90vw, 50rem);
     aspect-ratio: 1;
-    background: radial-gradient(
-      circle,
-      color-mix(in srgb, var(--accent) 14%, transparent),
-      transparent 65%
-    );
+    background:
+      radial-gradient(
+        circle at 30% 40%,
+        color-mix(in srgb, var(--accent) 22%, transparent),
+        transparent 55%
+      ),
+      radial-gradient(
+        circle at 72% 55%,
+        color-mix(in srgb, var(--accent-3) 18%, transparent),
+        transparent 55%
+      ),
+      radial-gradient(
+        circle at 50% 30%,
+        color-mix(in srgb, var(--accent-2) 16%, transparent),
+        transparent 60%
+      );
     z-index: -1;
     pointer-events: none;
   }
@@ -127,14 +138,6 @@ const t = useTranslations(lang);
   .hero-role {
     font-size: var(--step-3);
     font-weight: 700;
-    background: linear-gradient(
-      120deg,
-      var(--accent),
-      color-mix(in srgb, var(--accent) 50%, var(--text))
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
     margin-bottom: 1.5rem;
     width: fit-content;
   }
