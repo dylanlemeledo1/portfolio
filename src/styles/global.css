@@ -4,23 +4,26 @@
 
 /* --- Tokens : theme clair (par defaut) --- */
 :root {
-  /* Couleurs */
+  /* Couleurs — palette "Degrade" : indigo -> magenta -> orange */
   --bg: #ffffff;
-  --bg-soft: #f7f7f8;
+  --bg-soft: #f6f5ff;
   --bg-elevated: #ffffff;
   --text: #18181b;        /* contraste 16:1 sur blanc */
   --text-muted: #52525b;  /* contraste 7.4:1 sur blanc — AA ok */
   --text-faint: #71717a;  /* contraste 4.9:1 — AA ok texte normal */
-  --border: #e4e4e7;
-  --border-strong: #d4d4d8;
-  --accent: #c2410c;        /* orange 700 — 5.2:1 sur blanc */
-  --accent-hover: #9a3412;  /* orange 800 */
+  --border: #e4e2f5;
+  --border-strong: #cfcbea;
+  --accent: #4f46e5;        /* indigo 600 — 6.3:1 sur blanc */
+  --accent-hover: #4338ca;  /* indigo 700 */
   --accent-contrast: #ffffff; /* texte sur fond accent */
-  --accent-soft: #ffedd5;
+  --accent-soft: #eef2ff;
+  --accent-2: #a21caf;      /* magenta (fuchsia 700) — AA ok sur blanc */
+  --accent-3: #c2410c;      /* orange 700 — 5.2:1 sur blanc */
+  --gradient: linear-gradient(135deg, #4f46e5 0%, #a21caf 55%, #c2410c 100%);
   --success: #15803d;
   --error: #b91c1c;
-  --shadow: 0 1px 2px rgba(24, 24, 27, 0.04), 0 8px 24px rgba(24, 24, 27, 0.06);
-  --shadow-lg: 0 12px 40px rgba(24, 24, 27, 0.12);
+  --shadow: 0 1px 2px rgba(79, 70, 229, 0.06), 0 8px 24px rgba(79, 70, 229, 0.10);
+  --shadow-lg: 0 12px 40px rgba(79, 70, 229, 0.18);
 
   /* Typographie fluide */
   --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
@@ -52,18 +55,21 @@
 
 /* --- Tokens : theme sombre --- */
 [data-theme='dark'] {
-  --bg: #0a0a0b;
-  --bg-soft: #131316;
-  --bg-elevated: #18181b;
+  --bg: #0b0b14;
+  --bg-soft: #12121e;
+  --bg-elevated: #171726;
   --text: #fafafa;        /* contraste ~18:1 */
   --text-muted: #a1a1aa;  /* AA ok sur fond sombre */
   --text-faint: #8b8b94;
-  --border: #27272a;
-  --border-strong: #3f3f46;
-  --accent: #fbbf24;        /* amber 400 — clair, 11.9:1 sur fond sombre */
-  --accent-hover: #fcd34d;
-  --accent-contrast: #0a0a0b;
-  --accent-soft: #2e1a05;
+  --border: #26263a;
+  --border-strong: #3a3a55;
+  --accent: #818cf8;        /* indigo 400 */
+  --accent-hover: #a5b4fc;  /* indigo 300 */
+  --accent-contrast: #0b0b14;
+  --accent-soft: #1e1b4b;
+  --accent-2: #e879f9;      /* magenta clair */
+  --accent-3: #fb923c;      /* orange clair */
+  --gradient: linear-gradient(135deg, #818cf8 0%, #e879f9 55%, #fb923c 100%);
   --success: #4ade80;
   --error: #f87171;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.5);
@@ -273,12 +279,13 @@ p {
 }
 
 .btn-primary {
-  background: var(--accent);
+  background: var(--gradient);
   color: var(--accent-contrast);
 }
 .btn-primary:hover {
-  background: var(--accent-hover);
-  box-shadow: var(--shadow);
+  background: var(--gradient);
+  filter: brightness(1.1) saturate(1.1);
+  box-shadow: var(--shadow-lg);
 }
 
 .btn-secondary {
@@ -287,8 +294,8 @@ p {
   border-color: var(--border-strong);
 }
 .btn-secondary:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--accent-2);
+  color: var(--accent-2);
 }
 
 /* ==========================================================================
@@ -389,6 +396,35 @@ body::before {
 }
 
 /* ==========================================================================
+   DEGRADE SIGNATURE — indigo -> magenta -> orange
+   ========================================================================== */
+
+/* Texte en degrade (nom, metier, etc.) */
+.gradient-text {
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Petite barre coloree sous les titres de section */
+.section-title::after {
+  content: '';
+  display: block;
+  width: 3.5rem;
+  height: 4px;
+  margin-top: 0.7rem;
+  border-radius: var(--radius-full);
+  background: var(--gradient);
+}
+
+/* Le kicker (petit label au-dessus des titres) prend la 2e couleur */
+.kicker {
+  color: var(--accent-2);
+}
+
+/* ==========================================================================
    IMPRESSION — le jury peut imprimer une page : fond blanc, pas de nav,
    tout le contenu visible (meme les sections pas encore "reveal"ees par le JS).
    ========================================================================== */
@@ -423,6 +459,7 @@ body::before {
     --border: #cccccc;
     --border-strong: #999999;
     --accent: #000000;
+    --accent-2: #000000;
     --accent-contrast: #ffffff;
   }
 
@@ -447,6 +484,19 @@ body::before {
   a {
     color: #000 !important;
     text-decoration: underline;
+  }
+
+  .gradient-text {
+    background: none !important;
+    -webkit-text-fill-color: #000 !important;
+    color: #000 !important;
+  }
+  .btn-primary {
+    background: #000 !important;
+    color: #fff !important;
+  }
+  .section-title::after {
+    display: none;
   }
 
   .competence-card,
