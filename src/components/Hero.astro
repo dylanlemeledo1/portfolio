@@ -58,37 +58,7 @@ const t = useTranslations(lang);
   .hero {
     position: relative;
     padding-block: clamp(3.5rem, 2rem + 8vw, 8rem) var(--section-gap);
-    overflow: hidden;
   }
-  /* Halo decoratif subtil derriere le hero */
-  .hero::before {
-    content: '';
-    position: absolute;
-    top: -30%;
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(90vw, 50rem);
-    aspect-ratio: 1;
-    background:
-      radial-gradient(
-        circle at 30% 40%,
-        color-mix(in srgb, var(--accent) 22%, transparent),
-        transparent 55%
-      ),
-      radial-gradient(
-        circle at 72% 55%,
-        color-mix(in srgb, var(--accent-3) 18%, transparent),
-        transparent 55%
-      ),
-      radial-gradient(
-        circle at 50% 30%,
-        color-mix(in srgb, var(--accent-2) 16%, transparent),
-        transparent 60%
-      );
-    z-index: -1;
-    pointer-events: none;
-  }
-
   .hero-inner {
     max-width: 52rem;
   }
