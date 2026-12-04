@@ -150,6 +150,13 @@ export const CERTIFICATIONS: Certification[] = [
   {
     id: 'unity',
     provider: 'Unity',
+    screenshots: [
+      {
+        file: 'unity-projet.webp',
+        fr: 'Mon projet Unity : parcours de plateforme (vue de la scène)',
+        en: 'My Unity project: platformer course (scene view)',
+      },
+    ],
     fr: {
       title: 'Unity — Développement de jeu vidéo (C#)',
       presentation:
