@@ -341,6 +341,60 @@ export const CERTIFICATIONS: Certification[] = [
         'presence) with a more user-centered approach.',
     },
   },
+<<<<<<< HEAD
+=======
+  {
+    id: 'unity',
+    provider: 'Unity',
+    screenshots: [
+      {
+        file: 'unity-projet.webp',
+        fr: 'Mon projet Unity : parcours de plateforme (vue de la scène)',
+        en: 'My Unity project: platformer course (scene view)',
+      },
+    ],
+    fr: {
+      title: 'Unity — Développement de jeu vidéo (C#)',
+      presentation:
+        "En dehors des cours, j'ai exploré le moteur Unity avec un petit " +
+        "jeu de plateforme en C# : gestion des collisions, des zones de " +
+        "chute et de réapparition, machine à états simple pour le joueur.",
+      appris: [
+        "L'écriture de scripts C# orientés composants (Unity utilise MonoBehaviour, différent d'une appli C# classique)",
+        'La gestion des collisions et des triggers (OnTriggerEnter)',
+        "L'usage des coroutines pour des actions étalées dans le temps (chute, réapparition)",
+      ],
+      lienProjet:
+        "Renforce mes compétences C#, déjà pratiquées en cours (machine à " +
+        "café, MusicAtoutV1 en WinForms/Entity Framework Core) mais dans un " +
+        "contexte très différent : l'event-driven du moteur de jeu plutôt " +
+        "que le MVC classique.",
+      lienBts:
+        "Diversifie les langages et paradigmes pratiqués au-delà du " +
+        "programme, utile pour montrer une curiosité technique au jury.",
+    },
+    en: {
+      title: 'Unity — Game development (C#)',
+      presentation:
+        "Outside of class, I explored the Unity engine with a small " +
+        "platformer built in C#: collision handling, fall and respawn " +
+        "zones, a simple state machine for the player.",
+      appris: [
+        'Writing component-based C# scripts (Unity uses MonoBehaviour, quite different from a classic C# app)',
+        'Handling collisions and triggers (OnTriggerEnter)',
+        'Using coroutines for actions spread over time (falling, respawning)',
+      ],
+      lienProjet:
+        'Reinforces my C# skills, already practiced in class (coffee ' +
+        'machine app, MusicAtoutV1 in WinForms/Entity Framework Core) but ' +
+        'in a very different context: the game engine\u2019s event-driven ' +
+        'model rather than classic MVC.',
+      lienBts:
+        'Diversifies the languages and paradigms practiced beyond the ' +
+        'curriculum — useful to show technical curiosity to the jury.',
+    },
+  },
+>>>>>>> 63937effe511208b151dfae2bb306c0980f6ad2b
 ];
 
 /** Les certifications d'une année donnée, dans l'ordre du tableau ci-dessus. */
