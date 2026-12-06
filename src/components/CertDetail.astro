@@ -1,0 +1,413 @@
+---
+// Page détaillée d'une certification : présentation, mots-clés, image,
+// contenu, preuves (badges + captures), ce que j'ai appris, liens avec le
+// projet pro et le BTS, et la fiche de synthèse (PDF).
+// Utilisée par /certifications/<id> et /en/certifications/<id>.
+import { useTranslations, assetUrl, pageUrl } from '../i18n/utils';
+import type { Lang } from '../i18n/ui';
+import type { Certification } from '../data/certifications';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+  cert: Certification;
+}
+const { lang, cert } = Astro.props;
+const t = useTranslations(lang);
+const text = cert[lang];
+
+const yearLabel =
+  cert.year === 1
+    ? t('certifications.year1')
+    : cert.year === 2
+      ? t('certifications.year2')
+      : t('certifications.extra');
+
+const heroSrc = assetUrl(`images/certifications/${cert.image.file}`);
+const pdfUrl = assetUrl(cert.pdf[lang]);
+
+// On n'affiche pas la galerie si elle ne contient que l'image principale.
+const shots = cert.screenshots ?? [];
+const showGallery = shots.length > 1 || (shots.length === 1 && shots[0].file !== cert.image.file);
+const hasProof = (cert.badges && cert.badges.length > 0) || showGallery;
+---
+
+<section class="section" aria-labelledby="certifications-title">
+  <div class="container">
+    <a class="cert-back" href={pageUrl(lang, 'certifications')}>
+      <Icon name="arrowRight" />
+      {t('certifications.back')}
+    </a>
+
+    <header class="cert-head reveal">
+      <p class="cert-meta">
+        <span class="cert-provider">{cert.provider}</span>
+        <span class="cert-year">{yearLabel}</span>
+      </p>
+      <h1 id="certifications-title" class="section-title">{text.title}</h1>
+      <p class="cert-lead">{text.resume}</p>
+
+      <ul class="cert-keywords" role="list" aria-label={t('certifications.keywords')}>
+        {cert.keywords[lang].map((k) => <li>{k}</li>)}
+      </ul>
+
+      <a class="btn btn-primary" href={pdfUrl} target="_blank" rel="noopener noreferrer">
+        <Icon name="download" />
+        {t('certifications.syntheseDownload')}
+      </a>
+    </header>
+
+    <figure class="cert-hero reveal">
+      <button type="button" class="cert-thumb cert-hero-btn" data-src={heroSrc} data-caption={cert.image[lang]}>
+        <img src={heroSrc} alt={cert.image[lang]} decoding="async" />
+      </button>
+      <figcaption>{cert.image[lang]}</figcaption>
+    </figure>
+
+    <div class="cert-body">
+      <section class="cert-section reveal" aria-labelledby="cert-presentation">
+        <h2 id="cert-presentation" class="cert-h2">{t('certifications.presentation')}</h2>
+        <p class="cert-p">{text.presentation}</p>
+      </section>
+
+      <section class="cert-section reveal" aria-labelledby="cert-contenu">
+        <h2 id="cert-contenu" class="cert-h2">{t('certifications.contenu')}</h2>
+        <ul class="cert-items" role="list">
+          {text.contenu.map((c) => <li>{c}</li>)}
+        </ul>
+      </section>
+
+      {
+        hasProof && (
+          <section class="cert-section reveal" aria-labelledby="cert-preuves">
+            <h2 id="cert-preuves" class="cert-h2">{t('certifications.preuves')}</h2>
+
+            {cert.badges && cert.badges.length > 0 && (
+              <ul class="cert-badges" role="list">
+                {cert.badges.map((b) => (
+                  <li>
+                    <Icon name="external" />
+                    {b[lang]}
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {showGallery && (
+              <>
+                <p class="cert-hint">{t('certifications.preuvesHint')}</p>
+                <div class="cert-shots">
+                  {shots.map((s) => {
+                    const src = assetUrl(`images/certifications/${s.file}`);
+                    return (
+                      <button type="button" class="cert-thumb" data-src={src} data-caption={s[lang]}>
+                        <img src={src} alt={s[lang]} loading="lazy" decoding="async" />
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </section>
+        )
+      }
+
+      <section class="cert-section reveal" aria-labelledby="cert-appris">
+        <h2 id="cert-appris" class="cert-h2">{t('certifications.appris')}</h2>
+        <ul class="cert-items" role="list">
+          {text.appris.map((a) => <li>{a}</li>)}
+        </ul>
+      </section>
+
+      <section class="cert-section reveal" aria-labelledby="cert-projet">
+        <h2 id="cert-projet" class="cert-h2">{t('certifications.lienProjet')}</h2>
+        <p class="cert-p">{text.lienProjet}</p>
+      </section>
+
+      <section class="cert-section reveal" aria-labelledby="cert-bts">
+        <h2 id="cert-bts" class="cert-h2">{t('certifications.lienBts')}</h2>
+        <p class="cert-p">{text.lienBts}</p>
+      </section>
+
+      <aside class="cert-pdf reveal" aria-labelledby="cert-pdf-title">
+        <h2 id="cert-pdf-title" class="cert-h2">{t('certifications.synthese')}</h2>
+        <p class="cert-p">{t('certifications.syntheseText')}</p>
+        <a class="btn btn-primary" href={pdfUrl} target="_blank" rel="noopener noreferrer">
+          <Icon name="download" />
+          {t('certifications.syntheseDownload')}
+        </a>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<dialog id="cert-lightbox" class="cert-lightbox" aria-label={text.title}>
+  <button type="button" class="cert-lightbox-close" id="cert-lightbox-close" aria-label={t('certifications.close')}>
+    <Icon name="close" />
+  </button>
+  <img id="cert-lightbox-img" src="" alt="" />
+  <p id="cert-lightbox-caption" class="cert-lightbox-caption"></p>
+</dialog>
+
+<script is:inline>
+  (function () {
+    var dialog = document.getElementById('cert-lightbox');
+    var img = document.getElementById('cert-lightbox-img');
+    var caption = document.getElementById('cert-lightbox-caption');
+    var closeBtn = document.getElementById('cert-lightbox-close');
+    if (!dialog || !img || !caption || !closeBtn) return;
+
+    document.querySelectorAll('.cert-thumb').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        img.src = btn.getAttribute('data-src') || '';
+        img.alt = btn.getAttribute('data-caption') || '';
+        caption.textContent = btn.getAttribute('data-caption') || '';
+        dialog.showModal();
+      });
+    });
+
+    closeBtn.addEventListener('click', function () {
+      dialog.close();
+    });
+    dialog.addEventListener('click', function (e) {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', function () {
+      img.src = '';
+    });
+  })();
+</script>
+
+<style>
+  .cert-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    text-decoration: none;
+    margin-bottom: 1.5rem;
+  }
+  .cert-back :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    transform: rotate(180deg);
+  }
+  .cert-back:hover {
+    text-decoration: underline;
+  }
+
+  .cert-head {
+    max-width: 52rem;
+  }
+  .cert-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+  }
+  .cert-provider,
+  .cert-year {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 700;
+    padding: 0.15rem 0.6rem;
+    border-radius: var(--radius-sm);
+  }
+  .cert-provider {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .cert-year {
+    color: var(--text-muted);
+    border: 1px solid var(--border-strong);
+  }
+  /* Les boutons passent à la ligne sur petit écran (le style de base est nowrap) */
+  .cert-head :global(.btn),
+  .cert-pdf :global(.btn) {
+    white-space: normal;
+    text-align: center;
+  }
+  .cert-head :global(.btn svg),
+  .cert-pdf :global(.btn svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex-shrink: 0;
+  }
+  .cert-lead {
+    font-size: var(--step-1);
+    color: var(--text-muted);
+    max-width: 56ch;
+    margin-bottom: 1.25rem;
+  }
+
+  .cert-keywords {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.5rem;
+  }
+  .cert-keywords li {
+    font-size: var(--step--1);
+    padding: 0.2rem 0.65rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-full);
+    color: var(--text-muted);
+  }
+
+  .cert-hero {
+    margin-top: clamp(2rem, 1rem + 3vw, 3rem);
+    max-width: 52rem;
+  }
+  .cert-hero-btn {
+    width: 100%;
+    background: var(--bg-soft);
+  }
+  .cert-hero-btn img {
+    max-height: 26rem;
+    margin-inline: auto;
+    object-fit: contain;
+  }
+  .cert-hero figcaption {
+    margin-top: 0.5rem;
+    font-size: var(--step--1);
+    color: var(--text-faint);
+  }
+
+  .cert-body {
+    display: grid;
+    gap: 2.25rem;
+    max-width: 52rem;
+    margin-top: clamp(2rem, 1rem + 3vw, 3rem);
+  }
+  .cert-h2 {
+    font-size: var(--step-1);
+    margin-bottom: 0.75rem;
+  }
+  .cert-p {
+    color: var(--text-muted);
+    max-width: 68ch;
+  }
+  .cert-hint {
+    font-size: var(--step--1);
+    color: var(--text-faint);
+    margin-bottom: 0.6rem;
+  }
+
+  .cert-items {
+    list-style: none;
+    display: grid;
+    gap: 0.6rem;
+    max-width: 68ch;
+  }
+  .cert-items li {
+    position: relative;
+    padding-left: 1.4rem;
+    color: var(--text-muted);
+  }
+  .cert-items li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 2px;
+    background: var(--gradient);
+  }
+
+  .cert-badges {
+    list-style: none;
+    display: grid;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .cert-badges li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-muted);
+  }
+  .cert-badges :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .cert-shots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 0.75rem;
+  }
+  .cert-thumb {
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--bg-soft);
+    cursor: zoom-in;
+  }
+  .cert-thumb img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .cert-pdf {
+    padding: 1.5rem 1.75rem;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+    background: var(--accent-soft);
+  }
+  .cert-pdf .cert-p {
+    margin-bottom: 1.1rem;
+  }
+
+  .cert-lightbox {
+    border: none;
+    border-radius: var(--radius);
+    background: var(--bg-elevated);
+    color: var(--text);
+    padding: 0;
+    max-width: min(92vw, 60rem);
+    max-height: 90vh;
+    overflow: auto;
+  }
+  .cert-lightbox::backdrop {
+    background: rgba(0, 0, 0, 0.75);
+  }
+  .cert-lightbox img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .cert-lightbox-caption {
+    padding: 0.85rem 1.1rem;
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+  .cert-lightbox-close {
+    position: sticky;
+    top: 0.75rem;
+    left: calc(100% - 3rem);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: var(--radius-full);
+    border: none;
+    background: rgba(10, 10, 11, 0.65);
+    color: #fff;
+    cursor: pointer;
+    z-index: 1;
+  }
+  .cert-lightbox-close:hover {
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+</style>

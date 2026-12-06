@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CertDetail from '../../components/CertDetail.astro';
+import { CERTIFICATIONS } from '../../data/certifications';
+import { SITE } from '../../data/site';
+
+export function getStaticPaths() {
+  return CERTIFICATIONS.map((c) => ({ params: { id: c.id } }));
+}
+
+const lang = 'fr';
+const { id } = Astro.params;
+const cert = CERTIFICATIONS.find((c) => c.id === id)!;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${cert[lang].title} — ${SITE.name}`}
+  description={cert[lang].resume}
+>
+  <CertDetail lang={lang} cert={cert} />
+</BaseLayout>

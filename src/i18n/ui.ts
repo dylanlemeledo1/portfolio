@@ -7,7 +7,7 @@
 // ============================================================================
 
 export const languages = {
-  fr: 'Francais',
+  fr: 'Français',
   en: 'English',
 } as const;
 
@@ -28,7 +28,7 @@ export const ui = {
     'nav.contact': 'Contact',
     'nav.menu.open': 'Ouvrir le menu',
     'nav.menu.close': 'Fermer le menu',
-    'theme.toggle': 'Changer de theme (clair/sombre)',
+    'theme.toggle': 'Changer de thème (clair/sombre)',
     'lang.switch': 'Switch to English',
     'lang.label': 'Choisir la langue',
 
@@ -37,8 +37,9 @@ export const ui = {
     'hero.role': 'Développeur Web',
     'hero.tagline':
       "Étudiant en BTS SIO option SLAM au lycée Carcouët, à la recherche " +
-      "d'un stage. Je conçois des sites et applications web, du " +
-      "front-end jusqu'à la base de données.",
+      "d'un stage. Passionné par le développement web, je conçois des sites " +
+      "et applications du front-end jusqu'à la base de données, et je suis " +
+      "heureux de voir chaque projet prendre vie.",
     'hero.available': "Disponible pour un stage",
     'hero.cta.projects': 'Voir mes projets',
     'hero.cta.stage': 'Mon stage',
@@ -62,7 +63,9 @@ export const ui = {
       "En dehors des cours, je code mes propres projets (jeu en JavaScript, " +
       "site vitrine en Next.js/Three.js) pour explorer des technologies " +
       "que je ne vois pas en classe, et je suis une veille régulière sur " +
-      "les outils de développement assistés par IA.",
+      "les outils de développement assistés par IA. Coder me rend heureux : " +
+      "chaque bug résolu et chaque fonctionnalité qui voit le jour me " +
+      "donnent envie d'aller plus loin.",
     'about.formation.title': 'Formation',
     'about.formation.bts': 'BTS SIO — option SLAM',
     'about.formation.bts.detail': 'Lycée Carcouët, Nantes · en cours, promotion 2027',
@@ -88,11 +91,11 @@ export const ui = {
     'projects.subtitle':
       'Des projets personnels pour explorer des technologies que je ne vois pas en cours.',
     'projects.code': 'Code',
-    'projects.demo': 'Demo',
+    'projects.demo': 'Démo',
     'projects.play': 'Jouer en ligne',
     'projects.playClose': 'Fermer le jeu',
-    'projects.playFullscreen': 'Ouvrir en plein ecran',
-    'projects.tech': 'Technologies utilisees',
+    'projects.playFullscreen': 'Ouvrir en plein écran',
+    'projects.tech': 'Technologies utilisées',
 
     // --- Compétences ---
     'competences.kicker': 'Épreuve E5 — Bloc 1',
@@ -100,14 +103,33 @@ export const ui = {
     'competences.subtitle':
       'Les 6 compétences du référentiel BTS SIO, illustrées par des situations réelles rencontrées en stage.',
 
-    // --- Certifications (epreuve facultative EF3) ---
-    'certifications.kicker': 'Épreuve EF3',
+    // --- Certifications (épreuve de certification) ---
+    'certifications.kicker': 'Épreuve de certification',
     'certifications.title': 'Certifications',
     'certifications.subtitle':
-      "Mon parcours de certification complémentaire : ce que j'ai suivi, ce que ça m'a appris, et son lien avec mon projet professionnel.",
+      "Les certifications suivies pendant mon BTS SIO, de la première à la deuxième année. " +
+      "Pour chacune : un résumé, des mots-clés, mes preuves (badges, captures d'écran) " +
+      "et une fiche de synthèse à télécharger.",
+    'certifications.year1': 'Première année',
+    'certifications.year2': 'Deuxième année',
+    'certifications.extra': 'Formations complémentaires',
+    'certifications.extraText': 'Suivies en plus du programme, pour aller plus loin.',
+    'certifications.back': 'Toutes les certifications',
+    'certifications.keywords': 'Mots-clés',
+    'certifications.viewDetail': 'Voir la fiche détaillée',
+    'certifications.pdf': 'Synthèse (PDF)',
+    'certifications.presentation': 'Présentation',
+    'certifications.contenu': 'Contenu de la certification',
+    'certifications.preuves': 'Preuves et badges',
+    'certifications.preuvesHint': "Clique sur une image pour l'agrandir.",
     'certifications.appris': "Ce que j'ai appris",
     'certifications.lienProjet': 'Lien avec mon projet professionnel',
     'certifications.lienBts': 'Lien avec mon parcours BTS SIO',
+    'certifications.synthese': 'Fiche de synthèse',
+    'certifications.syntheseText':
+      'Toutes les informations de cette certification sont résumées dans une fiche à télécharger, utile pour préparer l’oral.',
+    'certifications.syntheseDownload': 'Télécharger la fiche de synthèse (PDF)',
+    'certifications.close': "Fermer l'aperçu",
 
     'skills.kicker': 'Ma boîte à outils',
     'skills.title': 'Stack technique',
@@ -146,16 +168,16 @@ export const ui = {
     'contact.messagePlaceholder': 'Bonjour, je te contacte au sujet de...',
     'contact.send': 'Envoyer le message',
     'contact.sending': 'Envoi en cours...',
-    'contact.success': 'Merci ! Ton message a bien ete envoye.',
+    'contact.success': 'Merci ! Ton message a bien été envoyé.',
     'contact.error':
-      'Oups, une erreur est survenue. Reessaie ou ecris-moi par email.',
-    'contact.orEmail': 'Ou ecris-moi directement a',
+      'Oups, une erreur est survenue. Réessaie ou écris-moi par e-mail.',
+    'contact.orEmail': 'Ou écris-moi directement à',
     'contact.downloadCv': 'Télécharger mon CV',
 
     // --- Footer ---
-    'footer.builtwith': 'Concu avec',
+    'footer.builtwith': 'Conçu avec',
     'footer.and': 'et',
-    'footer.rights': 'Tous droits reserves.',
+    'footer.rights': 'Tous droits réservés.',
     'footer.backtotop': 'Revenir en haut de la page',
 
     // --- Meta / SEO ---
@@ -178,7 +200,7 @@ export const ui = {
     'nav.menu.open': 'Open menu',
     'nav.menu.close': 'Close menu',
     'theme.toggle': 'Toggle theme (light/dark)',
-    'lang.switch': 'Passer en francais',
+    'lang.switch': 'Passer en français',
     'lang.label': 'Choose language',
 
     // --- Hero ---
@@ -186,8 +208,9 @@ export const ui = {
     'hero.role': 'Web Developer',
     'hero.tagline':
       "A BTS SIO (SLAM track) student at lycée Carcouët, looking for an " +
-      "internship. I build websites and web apps, from the front end " +
-      "down to the database.",
+      "internship. Passionate about web development, I build websites and " +
+      "web apps from the front end down to the database, and I'm happy to " +
+      "see every project come to life.",
     'hero.available': 'Available for an internship',
     'hero.cta.projects': 'View my projects',
     'hero.cta.stage': 'My internship',
@@ -210,7 +233,8 @@ export const ui = {
       "Outside of class, I build my own projects (a JavaScript game, a " +
       "landing page in Next.js/Three.js) to explore technologies I don't " +
       "see in school, and I keep a regular watch on AI-assisted " +
-      "development tools.",
+      "development tools. Coding makes me happy: every bug fixed and " +
+      "every feature shipped makes me want to go further.",
     'about.formation.title': 'Education',
     'about.formation.bts': 'BTS SIO — SLAM track',
     'about.formation.bts.detail': 'Lycée Carcouët, Nantes · in progress, class of 2027',
@@ -248,14 +272,32 @@ export const ui = {
     'competences.subtitle':
       "The 6 competencies from the BTS SIO curriculum, illustrated with real situations from my internship.",
 
-    // --- Certifications (EF3 elective exam) ---
-    'certifications.kicker': 'EF3 exam',
+    // --- Certifications (certification exam) ---
+    'certifications.kicker': 'Certification exam',
     'certifications.title': 'Certifications',
     'certifications.subtitle':
-      "My additional certification path: what I took, what I learned from it, and how it ties into my professional project.",
+      'The certifications I followed during my BTS SIO, from the first to the second year. ' +
+      'For each one: a summary, keywords, my proof (badges, screenshots) and a summary sheet to download.',
+    'certifications.year1': 'First year',
+    'certifications.year2': 'Second year',
+    'certifications.extra': 'Additional courses',
+    'certifications.extraText': 'Followed on top of the curriculum, to go further.',
+    'certifications.back': 'All certifications',
+    'certifications.keywords': 'Keywords',
+    'certifications.viewDetail': 'View full details',
+    'certifications.pdf': 'Summary (PDF)',
+    'certifications.presentation': 'Overview',
+    'certifications.contenu': 'What the certification covers',
+    'certifications.preuves': 'Proof and badges',
+    'certifications.preuvesHint': 'Click an image to enlarge it.',
     'certifications.appris': 'What I learned',
     'certifications.lienProjet': 'Link to my professional project',
     'certifications.lienBts': 'Link to my BTS SIO curriculum',
+    'certifications.synthese': 'Summary sheet',
+    'certifications.syntheseText':
+      'All the information about this certification is summarized in a sheet you can download, handy to prepare the oral exam.',
+    'certifications.syntheseDownload': 'Download the summary sheet (PDF)',
+    'certifications.close': 'Close preview',
 
     'skills.kicker': 'My toolbox',
     'skills.title': 'Tech stack',

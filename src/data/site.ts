@@ -21,7 +21,7 @@ export const SITE = {
    * cree un formulaire, copie l'ID (ex: "xeqwabcd") ici.
    * Tant que c'est "YOUR_FORM_ID", le formulaire passe en mode "mailto".
    */
-  formspreeId: 'YOUR_FORM_ID',
+  formspreeId: 'xzegpjlb',
   /**
    * Lien vers le CV (le fichier reel de Dylan a ete copie dans /public/cv.pdf).
    * Laisse vide ('') pour cacher le bouton.

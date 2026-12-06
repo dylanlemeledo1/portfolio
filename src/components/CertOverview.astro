@@ -1,0 +1,219 @@
+---
+// Vue d'ensemble des certifications : groupées par année, une carte par
+// certification (image, mots-clés, résumé, liens vers la page détaillée et la
+// fiche de synthèse PDF). Utilisée par /certifications et /en/certifications.
+import { useTranslations, assetUrl, pageUrl } from '../i18n/utils';
+import type { Lang } from '../i18n/ui';
+import { certificationsByYear, type CertYear } from '../data/certifications';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const groups: { year: CertYear; label: string; hint?: string }[] = [
+  { year: 1, label: t('certifications.year1') },
+  { year: 2, label: t('certifications.year2') },
+  { year: 'extra', label: t('certifications.extra'), hint: t('certifications.extraText') },
+];
+const visibleGroups = groups.filter((g) => certificationsByYear(g.year).length > 0);
+---
+
+<section class="section" aria-labelledby="certifications-title">
+  <div class="container">
+    <header class="reveal">
+      <p class="kicker">{t('certifications.kicker')}</p>
+      <h1 id="certifications-title" class="section-title">{t('certifications.title')}</h1>
+      <p class="section-subtitle">{t('certifications.subtitle')}</p>
+    </header>
+
+    {
+      visibleGroups.map((group) => (
+        <section class="cert-group" aria-labelledby={`group-${group.year}`}>
+          <h2 id={`group-${group.year}`} class="cert-group-title reveal">
+            {group.label}
+          </h2>
+          {group.hint && <p class="cert-group-hint">{group.hint}</p>}
+
+          <div class="cert-grid">
+            {certificationsByYear(group.year).map((cert) => {
+              const text = cert[lang];
+              const detailUrl = pageUrl(lang, `certifications/${cert.id}`);
+              return (
+                <article class="cert-card reveal">
+                  <div class="cert-card-media">
+                    <img
+                      src={assetUrl(`images/certifications/${cert.image.file}`)}
+                      alt={cert.image[lang]}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+
+                  <div class="cert-card-body">
+                    <p class="cert-provider">{cert.provider}</p>
+                    <h3 class="cert-card-title">
+                      <a href={detailUrl}>{text.title}</a>
+                    </h3>
+                    <p class="cert-card-resume">{text.resume}</p>
+
+                    <ul class="cert-keywords" role="list" aria-label={t('certifications.keywords')}>
+                      {cert.keywords[lang].map((k) => (
+                        <li>{k}</li>
+                      ))}
+                    </ul>
+
+                    <div class="cert-card-actions">
+                      <a class="btn btn-primary" href={detailUrl}>
+                        {t('certifications.viewDetail')}
+                        <Icon name="arrowRight" />
+                      </a>
+                      <a
+                        class="btn btn-secondary"
+                        href={assetUrl(cert.pdf[lang])}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <Icon name="download" />
+                        {t('certifications.pdf')}
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .cert-group {
+    margin-top: clamp(2.5rem, 1.5rem + 4vw, 4rem);
+  }
+  .cert-group-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: var(--step-2);
+    margin-bottom: 0.5rem;
+  }
+  .cert-group-title::before {
+    content: '';
+    width: 0.7rem;
+    height: 2rem;
+    border-radius: var(--radius-full);
+    background: var(--gradient);
+    flex-shrink: 0;
+  }
+  .cert-group-hint {
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .cert-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .cert-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-elevated);
+    overflow: hidden;
+    transition: box-shadow var(--transition), transform var(--transition),
+      border-color var(--transition);
+  }
+  .cert-card:hover {
+    box-shadow: var(--shadow-lg);
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+  }
+
+  .cert-card-media {
+    aspect-ratio: 16 / 9;
+    background: var(--bg-soft);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem;
+  }
+  .cert-card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: var(--radius-sm);
+  }
+
+  .cert-card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 1.35rem 1.5rem 1.5rem;
+  }
+  .cert-provider {
+    align-self: flex-start;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 0.15rem 0.6rem;
+    border-radius: var(--radius-sm);
+    margin-bottom: 0.75rem;
+  }
+  .cert-card-title {
+    font-size: var(--step-1);
+    margin-bottom: 0.6rem;
+  }
+  .cert-card-title a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .cert-card-title a:hover {
+    color: var(--accent);
+  }
+  .cert-card-resume {
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+  }
+
+  .cert-keywords {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.25rem;
+  }
+  .cert-keywords li {
+    font-size: var(--step--1);
+    padding: 0.2rem 0.65rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-full);
+    color: var(--text-muted);
+  }
+
+  .cert-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: auto;
+  }
+  .cert-card-actions :global(.btn) {
+    padding: 0.6rem 1.1rem;
+    font-size: var(--step--1);
+  }
+  .cert-card-actions :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+</style>
