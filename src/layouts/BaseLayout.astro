@@ -11,15 +11,21 @@ interface Props {
   lang: Lang;
   title?: string;
   description?: string;
+  noindex?: boolean;
 }
 
-const { lang } = Astro.props;
+const { lang, noindex = false } = Astro.props;
 const t = useTranslations(lang);
 
 const title = Astro.props.title ?? `${SITE.name} — ${t('hero.role')}`;
 const description = Astro.props.description ?? t('meta.description');
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogLocale = lang === 'fr' ? 'fr_FR' : 'en_US';
+// hreflang : la même page dans l'autre langue (et non l'accueil)
+const hereUrl = canonical;
+const otherUrl = new URL(alternateUrl(lang, Astro.url.pathname), Astro.site).href;
+const frUrl = lang === 'fr' ? hereUrl : otherUrl;
+const enUrl = lang === 'en' ? hereUrl : otherUrl;
 ---
 
 <!doctype html>
@@ -39,9 +45,16 @@ const ogLocale = lang === 'fr' ? 'fr_FR' : 'en_US';
     <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)" />
 
     <!-- Alternance de langue pour le SEO -->
-    <link rel="alternate" hreflang="fr" href={new URL(homeUrl('fr'), Astro.site).href} />
-    <link rel="alternate" hreflang="en" href={new URL(homeUrl('en'), Astro.site).href} />
-    <link rel="alternate" hreflang="x-default" href={new URL(homeUrl('fr'), Astro.site).href} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {
+      !noindex && (
+        <>
+          <link rel="alternate" hreflang="fr" href={frUrl} />
+          <link rel="alternate" hreflang="en" href={enUrl} />
+          <link rel="alternate" hreflang="x-default" href={frUrl} />
+        </>
+      )
+    }
 
     <!-- Open Graph / reseaux sociaux -->
     <meta property="og:type" content="website" />

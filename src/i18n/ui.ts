@@ -141,6 +141,10 @@ export const ui = {
     'certifications.matrixCompetence': 'Compétence du référentiel',
     'certifications.matrixYes': 'Oui',
     'certifications.matrixNo': 'Non',
+    'certifications.oralTitle': 'Pitch pour l’oral (1 minute)',
+    'certifications.oralPresenter': 'Je présente',
+    'certifications.oralJustifier': 'Pourquoi cette certification',
+    'certifications.oralPdf': 'Fiche pour l’oral (PDF)',
 
     'skills.kicker': 'Ma boîte à outils',
     'skills.title': 'Stack technique',
@@ -319,6 +323,10 @@ export const ui = {
     'certifications.matrixCompetence': 'Curriculum skill',
     'certifications.matrixYes': 'Yes',
     'certifications.matrixNo': 'No',
+    'certifications.oralTitle': 'Pitch for the oral exam (1 minute)',
+    'certifications.oralPresenter': 'What it is',
+    'certifications.oralJustifier': 'Why this certification',
+    'certifications.oralPdf': 'Oral exam sheet (PDF)',
 
     'skills.kicker': 'My toolbox',
     'skills.title': 'Tech stack',

@@ -10,7 +10,7 @@
   --bg-elevated: #ffffff;
   --text: #18181b;        /* contraste 16:1 sur blanc */
   --text-muted: #52525b;  /* contraste 7.4:1 sur blanc — AA ok */
-  --text-faint: #71717a;  /* contraste 4.9:1 — AA ok texte normal */
+  --text-faint: #686872;  /* contraste >= 5:1 y compris sur fond doux (#f6f5ff) */
   --border: #e4e2f5;
   --border-strong: #cfcbea;
   --accent: #4f46e5;        /* indigo 600 — 6.3:1 sur blanc */

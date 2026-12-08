@@ -141,14 +141,26 @@ const hasProof = (cert.badges && cert.badges.length > 0) || showGallery;
         <p class="cert-p">{text.lienBts}</p>
       </section>
 
-      <aside class="cert-pdf reveal" aria-labelledby="cert-pdf-title">
+      <details class="cert-oral reveal">
+        <summary>{t('certifications.oralTitle')}</summary>
+        <h3 class="cert-h3">{t('certifications.oralPresenter')}</h3>
+        <ol class="cert-oral-list">
+          {text.oralPresenter.map((x) => <li>{x}</li>)}
+        </ol>
+        <h3 class="cert-h3">{t('certifications.oralJustifier')}</h3>
+        <ol class="cert-oral-list">
+          {text.oralJustifier.map((x) => <li>{x}</li>)}
+        </ol>
+      </details>
+
+      <section class="cert-pdf reveal" aria-labelledby="cert-pdf-title">
         <h2 id="cert-pdf-title" class="cert-h2">{t('certifications.synthese')}</h2>
         <p class="cert-p">{t('certifications.syntheseText')}</p>
         <a class="btn btn-primary" href={pdfUrl} target="_blank" rel="noopener noreferrer">
           <Icon name="download" />
           {t('certifications.syntheseDownload')}
         </a>
-      </aside>
+      </section>
     </div>
   </div>
 </section>
@@ -194,6 +206,7 @@ const hasProof = (cert.badges && cert.badges.length > 0) || showGallery;
   .cert-back {
     display: inline-flex;
     align-items: center;
+    min-height: 2.5rem; /* cible tactile confortable */
     gap: 0.5rem;
     font-size: var(--step--1);
     font-weight: 600;
@@ -373,6 +386,33 @@ const hasProof = (cert.badges && cert.badges.length > 0) || showGallery;
     display: block;
     width: 100%;
     height: auto;
+  }
+
+  .cert-oral {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-elevated);
+    padding: 0.9rem 1.25rem;
+  }
+  .cert-oral summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: var(--step-0);
+  }
+  .cert-oral[open] summary {
+    margin-bottom: 0.75rem;
+  }
+  .cert-h3 {
+    font-size: var(--step-0);
+    margin: 1rem 0 0.4rem;
+    color: var(--accent);
+  }
+  .cert-oral-list {
+    padding-left: 1.25rem;
+    display: grid;
+    gap: 0.4rem;
+    color: var(--text-muted);
+    max-width: 68ch;
   }
 
   .cert-pdf {

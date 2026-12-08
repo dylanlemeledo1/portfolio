@@ -33,6 +33,9 @@ type CertText = {
   difficultes: string;
   /** Le bilan : résultat obtenu et ce que je ferais différemment */
   bilan: string;
+  /** Pitch oral : 3 phrases pour présenter, 3 pour justifier le choix */
+  oralPresenter: string[];
+  oralJustifier: string[];
 };
 
 export type Certification = {
@@ -205,6 +208,16 @@ export const CERTIFICATIONS: Certification[] = [
         "La principale difficulté a été de comprendre les coroutines : ce sont des actions étalées dans le temps (comme la chute et la réapparition du joueur), qui ne fonctionnent pas comme du code C# classique.",
       bilan:
         "J'ai réalisé un petit jeu de plateforme avec ses collisions, ses zones de chute et sa machine à états. Si c'était à refaire, je prendrais des notes et des captures d'écran dès le début, pour garder une trace de chaque étape.",
+      oralPresenter: [
+        "Unity est un moteur de jeu vidéo ; je l'ai découvert en réalisant un petit jeu de plateforme en C#.",
+        "J'y ai travaillé les collisions et les triggers, les coroutines pour les actions étalées dans le temps, et une machine à états simple pour le joueur.",
+        "Le résultat est un parcours de plateforme avec des zones de chute et de réapparition du joueur.",
+      ],
+      oralJustifier: [
+        "Cela renforce mes compétences en C#, déjà pratiquées en cours (machine à café, MusicAtoutV1 en WinForms et Entity Framework Core), mais avec un fonctionnement par événements plutôt que le MVC classique.",
+        "Cela correspond au Bloc 2 : concevoir et développer une solution applicative.",
+        "Ma principale difficulté a été de comprendre les coroutines ; si c'était à refaire, je prendrais des notes et des captures d'écran dès le début.",
+      ],
     },
     en: {
       title: 'Unity — Game development (C#)',
@@ -240,6 +253,16 @@ export const CERTIFICATIONS: Certification[] = [
         "The main difficulty was understanding coroutines: they are actions spread over time (such as the player falling and respawning), which do not work like classic C# code.",
       bilan:
         "I built a small platformer with collisions, fall zones and a simple state machine. If I did it again, I would take notes and screenshots from the start to keep a record of every step.",
+      oralPresenter: [
+        "Unity is a video game engine; I discovered it by building a small C# platformer.",
+        "I worked on collisions and triggers, coroutines for actions spread over time, and a simple state machine for the player.",
+        "The result is a platform course with fall zones and player respawn.",
+      ],
+      oralJustifier: [
+        "It strengthens my C# skills, already practiced in class (coffee machine, MusicAtoutV1 with WinForms and Entity Framework Core), but in an event-driven context instead of classic MVC.",
+        "It matches Block 2: design and develop an application solution.",
+        "My main difficulty was understanding coroutines; if I did it again, I would take notes and screenshots from the start.",
+      ],
     },
   },
 
@@ -322,6 +345,16 @@ export const CERTIFICATIONS: Certification[] = [
         "Les outils de SIEM comme Splunk, et les salles de niveau Medium ou Hard, plus exigeantes que les salles faciles, ont été les passages les plus difficiles.",
       bilan:
         "J'ai complété 35 salles, atteint le Top 20 % du classement et obtenu 2 badges. Si c'était à refaire, je prendrais des notes et des captures d'écran dès le début, pour garder une trace de chaque salle.",
+      oralPresenter: [
+        "TryHackMe est une plateforme de formation pratique en cybersécurité, avec des machines virtuelles et des applications web accessibles dans le navigateur.",
+        "J'ai complété 35 salles : réseau, Linux, sécurité web, monitoring avec SIEM, Splunk, M365 et Entra ID, réponse à incident et investigation numérique.",
+        "J'ai atteint le Top 20 % du classement et obtenu 2 badges, First Four et SOC Level-Up.",
+      ],
+      oralJustifier: [
+        "La sécurité web est le complément direct du développement web : comprendre comment une faille est exploitée aide à écrire du code plus sûr.",
+        "En stage, j'ai dû diagnostiquer et corriger une faille CSRF sur l'API de commande, une situation très proche de ce que travaille TryHackMe.",
+        "Cela correspond au Bloc 3 : la cybersécurité des services informatiques et d'une solution applicative. Mes difficultés : les outils SIEM comme Splunk et les salles Medium ou Hard.",
+      ],
     },
     en: {
       title: 'TryHackMe — Cybersecurity',
@@ -364,6 +397,16 @@ export const CERTIFICATIONS: Certification[] = [
         "SIEM tools such as Splunk, and the Medium and Hard rooms, which are more demanding than the easy ones, were the hardest parts.",
       bilan:
         "I completed 35 rooms, reached the top 20% of the leaderboard and earned 2 badges. If I did it again, I would take notes and screenshots from the start to keep a record of every room.",
+      oralPresenter: [
+        "TryHackMe is a hands-on cybersecurity training platform, with virtual machines and web applications available in the browser.",
+        "I completed 35 rooms: networking, Linux, web security, monitoring with SIEM, Splunk, M365 and Entra ID, incident response and digital investigation.",
+        "I reached the top 20% of the leaderboard and earned 2 badges, First Four and SOC Level-Up.",
+      ],
+      oralJustifier: [
+        "Web security is the direct complement of web development: understanding how a flaw is exploited helps write safer code.",
+        "During my internship I had to diagnose and fix a CSRF flaw in the order API, a situation very close to what TryHackMe teaches.",
+        "It matches Block 3: cybersecurity of IT services and of an application solution. My difficulties were SIEM tools such as Splunk and the Medium and Hard rooms.",
+      ],
     },
   },
 
@@ -486,6 +529,16 @@ export const CERTIFICATIONS: Certification[] = [
         "La principale difficulté a été l'autonomie : suivre plusieurs cours en parallèle demande de s'organiser seul pour avancer.",
       bilan:
         "J'ai terminé 8 cours et 2 sont en cours (Figma à 91 % et Visual Studio à 73 %). Si c'était à refaire, je prendrais des notes et des captures d'écran dès le début, pour garder une trace de chaque cours.",
+      oralPresenter: [
+        "OpenClassrooms propose des cours en ligne ; depuis janvier 2026, j'ai suivi en autonomie des cours sur le web et le développement.",
+        "J'ai terminé 8 cours, dont WordPress, la mise en ligne d'un site, les animations CSS et une initiation à l'IA.",
+        "Deux autres sont en cours : Figma à 91 % et Visual Studio à 73 %.",
+      ],
+      oralJustifier: [
+        "Ces cours complètent mon profil de développeur web : conception, UX et mise en ligne autour du code.",
+        "Cela correspond au Bloc 1 : développer la présence en ligne de l'organisation et organiser mon développement professionnel.",
+        "Ma difficulté a été l'autonomie : suivre plusieurs cours en parallèle demande de s'organiser seul.",
+      ],
     },
     en: {
       title: 'OpenClassrooms — Web & UX',
@@ -531,6 +584,16 @@ export const CERTIFICATIONS: Certification[] = [
         "The main difficulty was working independently: following several courses in parallel means organizing yourself to keep moving forward.",
       bilan:
         "I completed 8 courses and 2 are in progress (Figma at 91% and Visual Studio at 73%). If I did it again, I would take notes and screenshots from the start to keep a record of every course.",
+      oralPresenter: [
+        "OpenClassrooms offers online courses; since January 2026 I have independently followed courses on the web and development.",
+        "I completed 8 courses, including WordPress, putting a site online, CSS animations and an introduction to AI.",
+        "Two more are in progress: Figma at 91% and Visual Studio at 73%.",
+      ],
+      oralJustifier: [
+        "These courses complete my web developer profile: design, UX and going live around the code.",
+        "It matches Block 1: develop the organization's online presence and organize my professional development.",
+        "My difficulty was working independently: following several courses in parallel means organizing yourself.",
+      ],
     },
   },
 ];

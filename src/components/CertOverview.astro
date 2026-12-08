@@ -33,6 +33,15 @@ const columns = CERTIFICATIONS;
       <p class="kicker">{t('certifications.kicker')}</p>
       <h1 id="certifications-title" class="section-title">{t('certifications.title')}</h1>
       <p class="section-subtitle">{t('certifications.subtitle')}</p>
+      <a
+        class="btn btn-secondary oral-link"
+        href={assetUrl(lang === 'fr' ? 'syntheses/fiche-oral-fr.pdf' : 'syntheses/oral-sheet-en.pdf')}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <Icon name="download" />
+        {t('certifications.oralPdf')}
+      </a>
     </header>
 
     {
@@ -152,6 +161,17 @@ const columns = CERTIFICATIONS;
 </section>
 
 <style>
+  .oral-link {
+    margin-top: 1.25rem;
+    white-space: normal;
+    text-align: center;
+  }
+  .oral-link :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+  }
+
   .cert-group {
     margin-top: clamp(2.5rem, 1.5rem + 4vw, 4rem);
   }

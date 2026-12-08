@@ -42,7 +42,7 @@ const navLinks = [
     </nav>
 
     <div class="header-actions">
-      <a class="icon-btn lang-link" href={alternateUrl(lang, Astro.url.pathname)} aria-label={t('lang.switch')} title={t('lang.switch')}>
+      <a class="icon-btn lang-link" href={alternateUrl(lang, /404/.test(Astro.url.pathname) ? undefined : Astro.url.pathname)} aria-label={t('lang.switch')} title={t('lang.switch')}>
         <Icon name="globe" />
         <span aria-hidden="true">{lang === 'fr' ? 'EN' : 'FR'}</span>
       </a>

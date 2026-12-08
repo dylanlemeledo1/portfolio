@@ -30,7 +30,7 @@ const Heading = headingLevel;
       </p>
     </div>
 
-    <aside class="about-card reveal" aria-label={t('about.title')}>
+    <div class="about-card reveal" role="group" aria-label={t('about.title')}>
       {
         SITE.photoUrl ? (
           <img
@@ -61,7 +61,7 @@ const Heading = headingLevel;
           <dd>{SITE.location}</dd>
         </div>
       </dl>
-    </aside>
+    </div>
   </div>
 </section>
 

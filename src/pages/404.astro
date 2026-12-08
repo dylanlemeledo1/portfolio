@@ -7,18 +7,18 @@ const lang = 'fr';
 const t = useTranslations(lang);
 ---
 
-<BaseLayout lang={lang} title="404 — Page introuvable">
+<BaseLayout lang={lang} title="404 — Page introuvable" noindex>
   <section class="section notfound">
     <div class="container">
       <p class="code-404" aria-hidden="true">404</p>
       <h1 class="nf-title">Page introuvable / Page not found</h1>
       <p class="nf-text">
-        La page que tu cherches n'existe pas ou a ete deplacee.<br />
+        La page que tu cherches n'existe pas ou a été déplacée.<br />
         The page you are looking for doesn't exist or has moved.
       </p>
       <a class="btn btn-primary" href={homeUrl(lang)}>
         <Icon name="arrowRight" />
-        {t('footer.backtotop') === 'Back to top' ? 'Back home' : "Retour a l'accueil"}
+        Retour à l'accueil / Back home
       </a>
     </div>
   </section>
