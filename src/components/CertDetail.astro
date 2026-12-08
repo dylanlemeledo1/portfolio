@@ -119,6 +119,18 @@ const hasProof = (cert.badges && cert.badges.length > 0) || showGallery;
         </ul>
       </section>
 
+      <section class="cert-section reveal" aria-labelledby="cert-bilan">
+        <h2 id="cert-bilan" class="cert-h2">{t('certifications.bilanTitle')}</h2>
+        <p class="cert-p">
+          <strong>{t('certifications.difficultes')}&nbsp;:</strong>
+          {text.difficultes}
+        </p>
+        <p class="cert-p">
+          <strong>{t('certifications.bilanLabel')}&nbsp;:</strong>
+          {text.bilan}
+        </p>
+      </section>
+
       <section class="cert-section reveal" aria-labelledby="cert-projet">
         <h2 id="cert-projet" class="cert-h2">{t('certifications.lienProjet')}</h2>
         <p class="cert-p">{text.lienProjet}</p>
@@ -289,6 +301,9 @@ const hasProof = (cert.badges && cert.badges.length > 0) || showGallery;
   .cert-p {
     color: var(--text-muted);
     max-width: 68ch;
+  }
+  .cert-p + .cert-p {
+    margin-top: 0.75rem;
   }
   .cert-hint {
     font-size: var(--step--1);

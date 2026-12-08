@@ -130,6 +130,17 @@ export const ui = {
       'Toutes les informations de cette certification sont résumées dans une fiche à télécharger, utile pour préparer l’oral.',
     'certifications.syntheseDownload': 'Télécharger la fiche de synthèse (PDF)',
     'certifications.close': "Fermer l'aperçu",
+    'certifications.bilanTitle': 'Difficultés rencontrées et bilan',
+    'certifications.difficultes': 'Difficultés',
+    'certifications.bilanLabel': 'Bilan',
+    'certifications.matrixTitle': 'Lien avec le référentiel BTS SIO',
+    'certifications.matrixText':
+      'Les compétences du référentiel (option SLAM) travaillées grâce à chaque certification.',
+    'certifications.matrixCaption':
+      'Compétences du référentiel BTS SIO couvertes par chaque certification',
+    'certifications.matrixCompetence': 'Compétence du référentiel',
+    'certifications.matrixYes': 'Oui',
+    'certifications.matrixNo': 'Non',
 
     'skills.kicker': 'Ma boîte à outils',
     'skills.title': 'Stack technique',
@@ -298,6 +309,16 @@ export const ui = {
       'All the information about this certification is summarized in a sheet you can download, handy to prepare the oral exam.',
     'certifications.syntheseDownload': 'Download the summary sheet (PDF)',
     'certifications.close': 'Close preview',
+    'certifications.bilanTitle': 'Challenges and takeaways',
+    'certifications.difficultes': 'Challenges',
+    'certifications.bilanLabel': 'Takeaway',
+    'certifications.matrixTitle': 'Link to the BTS SIO curriculum',
+    'certifications.matrixText':
+      'The curriculum skills (SLAM track) developed through each certification.',
+    'certifications.matrixCaption': 'BTS SIO curriculum skills covered by each certification',
+    'certifications.matrixCompetence': 'Curriculum skill',
+    'certifications.matrixYes': 'Yes',
+    'certifications.matrixNo': 'No',
 
     'skills.kicker': 'My toolbox',
     'skills.title': 'Tech stack',

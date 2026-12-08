@@ -4,7 +4,12 @@
 // fiche de synthèse PDF). Utilisée par /certifications et /en/certifications.
 import { useTranslations, assetUrl, pageUrl } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
-import { certificationsByYear, type CertYear } from '../data/certifications';
+import {
+  CERTIFICATIONS,
+  REFERENTIEL,
+  certificationsByYear,
+  type CertYear,
+} from '../data/certifications';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -19,6 +24,7 @@ const groups: { year: CertYear; label: string; hint?: string }[] = [
   { year: 'extra', label: t('certifications.extra'), hint: t('certifications.extraText') },
 ];
 const visibleGroups = groups.filter((g) => certificationsByYear(g.year).length > 0);
+const columns = CERTIFICATIONS;
 ---
 
 <section class="section" aria-labelledby="certifications-title">
@@ -88,6 +94,60 @@ const visibleGroups = groups.filter((g) => certificationsByYear(g.year).length >
         </section>
       ))
     }
+
+    <section class="cert-matrix reveal" aria-labelledby="matrix-title">
+      <h2 id="matrix-title" class="cert-group-title">{t('certifications.matrixTitle')}</h2>
+      <p class="cert-group-hint">{t('certifications.matrixText')}</p>
+
+      <div class="mx-scroll" role="region" tabindex="0" aria-label={t('certifications.matrixCaption')}>
+        <table class="mx">
+          <caption class="visually-hidden">{t('certifications.matrixCaption')}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{t('certifications.matrixCompetence')}</th>
+              {
+                columns.map((c) => (
+                  <th scope="col" class="mx-col">
+                    <a href={pageUrl(lang, `certifications/${c.id}`)}>{c.provider}</a>
+                  </th>
+                ))
+              }
+            </tr>
+          </thead>
+          {
+            REFERENTIEL.map((bloc) => (
+              <tbody>
+                <tr class="mx-bloc">
+                  <th scope="colgroup" colspan={columns.length + 1}>
+                    {bloc[lang]}
+                  </th>
+                </tr>
+                {bloc.competences.map((comp) => (
+                  <tr>
+                    <th scope="row" class="mx-comp">
+                      {comp[lang]}
+                    </th>
+                    {columns.map((c) =>
+                      c.competences.includes(comp.id) ? (
+                        <td class="mx-yes">
+                          <span aria-hidden="true">✓</span>
+                          <span class="visually-hidden">{t('certifications.matrixYes')}</span>
+                        </td>
+                      ) : (
+                        <td class="mx-no">
+                          <span aria-hidden="true">–</span>
+                          <span class="visually-hidden">{t('certifications.matrixNo')}</span>
+                        </td>
+                      ),
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            ))
+          }
+        </table>
+      </div>
+    </section>
   </div>
 </section>
 
@@ -215,5 +275,64 @@ const visibleGroups = groups.filter((g) => certificationsByYear(g.year).length >
   .cert-card-actions :global(svg) {
     width: 1rem;
     height: 1rem;
+  }
+  .cert-matrix {
+    margin-top: clamp(2.5rem, 1.5rem + 4vw, 4rem);
+  }
+  .mx-scroll {
+    position: relative; /* contient les textes .visually-hidden */
+    margin-top: 1.25rem;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-elevated);
+  }
+  .mx {
+    width: 100%;
+    min-width: 36rem;
+    border-collapse: collapse;
+    font-size: var(--step--1);
+  }
+  .mx th,
+  .mx td {
+    padding: 0.6rem 0.85rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+  }
+  .mx thead th {
+    background: var(--bg-soft);
+    font-weight: 700;
+  }
+  .mx-col,
+  .mx td {
+    text-align: center;
+  }
+  .mx-col a {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .mx-bloc th {
+    background: var(--accent-soft);
+    color: var(--text);
+    font-weight: 700;
+  }
+  .mx-comp {
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+  .mx-yes span[aria-hidden] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: var(--radius-full);
+    background: var(--gradient);
+    color: #fff;
+    font-weight: 700;
+  }
+  .mx-no {
+    color: var(--text-faint);
   }
 </style>

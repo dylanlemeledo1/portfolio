@@ -29,6 +29,10 @@ type CertText = {
   appris: string[];
   lienProjet: string;
   lienBts: string;
+  /** Les difficultés rencontrées (écrites avec mes mots) */
+  difficultes: string;
+  /** Le bilan : résultat obtenu et ce que je ferais différemment */
+  bilan: string;
 };
 
 export type Certification = {
@@ -40,9 +44,102 @@ export type Certification = {
   badges?: { fr: string; en: string }[];
   screenshots?: { file: string; fr: string; en: string }[];
   pdf: { fr: string; en: string };
+  /** Les compétences du référentiel BTS SIO (ids de REFERENTIEL) travaillées */
+  competences: string[];
   fr: CertText;
   en: CertText;
 };
+
+export type Competence = { id: string; fr: string; en: string };
+export type Bloc = { id: string; fr: string; en: string; competences: Competence[] };
+
+/** Le référentiel BTS SIO, option SLAM (grille fournie par le professeur). */
+export const REFERENTIEL: Bloc[] = [
+  {
+    id: 'bloc1',
+    fr: 'Bloc n° 1 — Support et mise à disposition de services informatiques',
+    en: 'Block 1 — Support and delivery of IT services',
+    competences: [
+      { id: 'b1-patrimoine', fr: 'Gérer le patrimoine informatique', en: 'Manage the IT estate' },
+      {
+        id: 'b1-incidents',
+        fr: "Répondre aux incidents et aux demandes d'assistance et d'évolution",
+        en: 'Respond to incidents and to support and change requests',
+      },
+      {
+        id: 'b1-presence',
+        fr: "Développer la présence en ligne de l'organisation",
+        en: "Develop the organization's online presence",
+      },
+      { id: 'b1-projet', fr: 'Travailler en mode projet', en: 'Work in project mode' },
+      {
+        id: 'b1-service',
+        fr: 'Mettre à disposition des utilisateurs un service informatique',
+        en: 'Provide users with an IT service',
+      },
+      {
+        id: 'b1-devpro',
+        fr: 'Organiser son développement professionnel',
+        en: 'Organize your professional development',
+      },
+    ],
+  },
+  {
+    id: 'bloc2',
+    fr: "Bloc n° 2 — Conception et développement d'applications",
+    en: 'Block 2 — Designing and developing applications',
+    competences: [
+      {
+        id: 'b2-conception',
+        fr: "Conception et développement d'applications",
+        en: 'Application design and development',
+      },
+      {
+        id: 'b2-solution',
+        fr: 'Concevoir et développer une solution applicative',
+        en: 'Design and develop an application solution',
+      },
+      {
+        id: 'b2-maintenance',
+        fr: "Assurer la maintenance corrective ou évolutive d'une solution applicative",
+        en: 'Provide corrective or evolutive maintenance of an application solution',
+      },
+      { id: 'b2-donnees', fr: 'Gérer les données', en: 'Manage data' },
+    ],
+  },
+  {
+    id: 'bloc3',
+    fr: 'Bloc n° 3 — Cybersécurité des services informatiques',
+    en: 'Block 3 — Cybersecurity of IT services',
+    competences: [
+      {
+        id: 'b3-rgpd',
+        fr: 'Protéger les données à caractère personnel',
+        en: 'Protect personal data',
+      },
+      {
+        id: 'b3-identite',
+        fr: "Préserver l'identité numérique de l'organisation",
+        en: "Preserve the organization's digital identity",
+      },
+      {
+        id: 'b3-equipements',
+        fr: 'Sécuriser les équipements et les usages des utilisateurs',
+        en: 'Secure equipment and user practices',
+      },
+      {
+        id: 'b3-cyberattaques',
+        fr: "Garantir la disponibilité, l'intégrité et la confidentialité des services informatiques et des données de l'organisation face à des cyberattaques",
+        en: "Guarantee the availability, integrity and confidentiality of IT services and the organization's data against cyberattacks",
+      },
+      {
+        id: 'b3-appli',
+        fr: "Assurer la cybersécurité d'une solution applicative et de son développement",
+        en: 'Ensure the cybersecurity of an application solution and its development',
+      },
+    ],
+  },
+];
 
 export const CERTIFICATIONS: Certification[] = [
   // ==========================================================================
@@ -52,6 +149,7 @@ export const CERTIFICATIONS: Certification[] = [
     id: 'unity',
     provider: 'Unity',
     year: 1,
+    competences: ['b2-conception', 'b2-solution'],
     image: {
       file: 'unity-projet.webp',
       fr: 'Vue de la scène de mon projet Unity : un parcours de plateforme',
@@ -103,6 +201,10 @@ export const CERTIFICATIONS: Certification[] = [
         "et développer une solution applicative ». Je pratique le C# dans un " +
         "contexte différent (moteur de jeu), ce qui diversifie les " +
         "paradigmes que je maîtrise.",
+      difficultes:
+        "La principale difficulté a été de comprendre les coroutines : ce sont des actions étalées dans le temps (comme la chute et la réapparition du joueur), qui ne fonctionnent pas comme du code C# classique.",
+      bilan:
+        "J'ai réalisé un petit jeu de plateforme avec ses collisions, ses zones de chute et sa machine à états. Si c'était à refaire, je prendrais des notes et des captures d'écran dès le début, pour garder une trace de chaque étape.",
     },
     en: {
       title: 'Unity — Game development (C#)',
@@ -134,6 +236,10 @@ export const CERTIFICATIONS: Certification[] = [
         'Block 2 — Designing and developing applications: "Design and develop ' +
         'an application solution". I practice C# in a different context ' +
         '(game engine), which broadens the paradigms I work with.',
+      difficultes:
+        "The main difficulty was understanding coroutines: they are actions spread over time (such as the player falling and respawning), which do not work like classic C# code.",
+      bilan:
+        "I built a small platformer with collisions, fall zones and a simple state machine. If I did it again, I would take notes and screenshots from the start to keep a record of every step.",
     },
   },
 
@@ -144,6 +250,7 @@ export const CERTIFICATIONS: Certification[] = [
     id: 'tryhackme',
     provider: 'TryHackMe',
     year: 2,
+    competences: ['b3-cyberattaques', 'b3-appli'],
     image: {
       file: 'thm-rooms-1.webp',
       fr: 'Liste de salles TryHackMe complétées',
@@ -211,6 +318,10 @@ export const CERTIFICATIONS: Certification[] = [
         "informatiques et des données de l'organisation face à des " +
         "cyberattaques » et « Assurer la cybersécurité d'une solution " +
         "applicative et de son développement ».",
+      difficultes:
+        "Les outils de SIEM comme Splunk, et les salles de niveau Medium ou Hard, plus exigeantes que les salles faciles, ont été les passages les plus difficiles.",
+      bilan:
+        "J'ai complété 35 salles, atteint le Top 20 % du classement et obtenu 2 badges. Si c'était à refaire, je prendrais des notes et des captures d'écran dès le début, pour garder une trace de chaque salle.",
     },
     en: {
       title: 'TryHackMe — Cybersecurity',
@@ -249,6 +360,10 @@ export const CERTIFICATIONS: Certification[] = [
         'integrity and confidentiality of IT services and the ' +
         "organization's data against cyberattacks\" and \"Ensure the " +
         'cybersecurity of an application solution and its development".',
+      difficultes:
+        "SIEM tools such as Splunk, and the Medium and Hard rooms, which are more demanding than the easy ones, were the hardest parts.",
+      bilan:
+        "I completed 35 rooms, reached the top 20% of the leaderboard and earned 2 badges. If I did it again, I would take notes and screenshots from the start to keep a record of every room.",
     },
   },
 
@@ -259,6 +374,7 @@ export const CERTIFICATIONS: Certification[] = [
     id: 'openclassrooms',
     provider: 'OpenClassrooms',
     year: 'extra',
+    competences: ['b1-presence', 'b1-devpro'],
     image: {
       file: 'openclassrooms-ux.svg',
       fr: 'Illustration : maquette de site web, pastilles de couleurs et courbe d’animation',
@@ -366,6 +482,10 @@ export const CERTIFICATIONS: Certification[] = [
         "« Développer la présence en ligne de l'organisation » (UX, WordPress, " +
         "maquettes, animations, mise en ligne) et « Organiser son " +
         "développement professionnel » (cours suivis en autonomie).",
+      difficultes:
+        "La principale difficulté a été l'autonomie : suivre plusieurs cours en parallèle demande de s'organiser seul pour avancer.",
+      bilan:
+        "J'ai terminé 8 cours et 2 sont en cours (Figma à 91 % et Visual Studio à 73 %). Si c'était à refaire, je prendrais des notes et des captures d'écran dès le début, pour garder une trace de chaque cours.",
     },
     en: {
       title: 'OpenClassrooms — Web & UX',
@@ -407,6 +527,10 @@ export const CERTIFICATIONS: Certification[] = [
         'organization\'s online presence" (UX, WordPress, mockups, ' +
         'animations, going live) and "Organize your professional ' +
         'development" (courses followed independently).',
+      difficultes:
+        "The main difficulty was working independently: following several courses in parallel means organizing yourself to keep moving forward.",
+      bilan:
+        "I completed 8 courses and 2 are in progress (Figma at 91% and Visual Studio at 73%). If I did it again, I would take notes and screenshots from the start to keep a record of every course.",
     },
   },
 ];
