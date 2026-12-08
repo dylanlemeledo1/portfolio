@@ -342,6 +342,10 @@ const hasProof = (cert.badges && cert.badges.length > 0) || showGallery;
     grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
     gap: 0.75rem;
   }
+  /* Une seule capture : on l'affiche en grand plutôt qu'en miniature */
+  .cert-shots:has(> :only-child) {
+    grid-template-columns: minmax(0, 30rem);
+  }
   .cert-thumb {
     padding: 0;
     border: 1px solid var(--border);

@@ -99,8 +99,10 @@ export const CERTIFICATIONS: Certification[] = [
         "un contexte très différent : le fonctionnement par événements d'un " +
         "moteur de jeu plutôt que le MVC classique.",
       lienBts:
-        "Diversifie les langages et les paradigmes pratiqués au-delà du " +
-        "programme, ce qui montre une vraie curiosité technique.",
+        "Bloc n° 2 — Conception et développement d'applications : « Concevoir " +
+        "et développer une solution applicative ». Je pratique le C# dans un " +
+        "contexte différent (moteur de jeu), ce qui diversifie les " +
+        "paradigmes que je maîtrise.",
     },
     en: {
       title: 'Unity — Game development (C#)',
@@ -129,8 +131,9 @@ export const CERTIFICATIONS: Certification[] = [
         'very different context: the event-driven model of a game engine ' +
         'rather than classic MVC.',
       lienBts:
-        'Diversifies the languages and paradigms practiced beyond the ' +
-        'curriculum, which shows real technical curiosity.',
+        'Block 2 — Designing and developing applications: "Design and develop ' +
+        'an application solution". I practice C# in a different context ' +
+        '(game engine), which broadens the paradigms I work with.',
     },
   },
 
@@ -203,10 +206,11 @@ export const CERTIFICATIONS: Certification[] = [
         "faille CSRF sur l'API de commande, une situation très proche de ce " +
         "que travaille TryHackMe.",
       lienBts:
-        "Complète directement la compétence C1 (gérer le patrimoine " +
-        "informatique) et la compétence C2 (répondre aux incidents et aux " +
-        "demandes d'assistance) du référentiel BTS SIO, vues en cours sous un " +
-        "angle plus théorique.",
+        "Bloc n° 3 — Cybersécurité des services informatiques : « Garantir la " +
+        "disponibilité, l'intégrité et la confidentialité des services " +
+        "informatiques et des données de l'organisation face à des " +
+        "cyberattaques » et « Assurer la cybersécurité d'une solution " +
+        "applicative et de son développement ».",
     },
     en: {
       title: 'TryHackMe — Cybersecurity',
@@ -241,10 +245,10 @@ export const CERTIFICATIONS: Certification[] = [
         'flaw on the order API, a situation very close to what TryHackMe ' +
         'covers.',
       lienBts:
-        'Directly complements competency C1 (managing the IT estate) and ' +
-        'competency C2 (responding to incidents and support requests) from ' +
-        'the BTS SIO curriculum, usually seen from a more theoretical angle ' +
-        'in class.',
+        'Block 3 — Cybersecurity of IT services: "Guarantee the availability, ' +
+        'integrity and confidentiality of IT services and the ' +
+        "organization's data against cyberattacks\" and \"Ensure the " +
+        'cybersecurity of an application solution and its development".',
     },
   },
 
@@ -261,20 +265,60 @@ export const CERTIFICATIONS: Certification[] = [
       en: 'Illustration: website mockup, color swatches and animation curve',
     },
     keywords: {
-      fr: ['UX design', 'WordPress', 'Figma', 'CSS', 'Animations', 'Maquettage'],
-      en: ['UX design', 'WordPress', 'Figma', 'CSS', 'Animations', 'Mockups'],
+      fr: ['Web', 'UX design', 'WordPress', 'Mise en ligne', 'Figma', 'CSS', 'Animations', 'IA', 'GitHub Copilot'],
+      en: ['Web', 'UX design', 'WordPress', 'Going live', 'Figma', 'CSS', 'Animations', 'AI', 'GitHub Copilot'],
     },
     badges: [
+      { fr: 'Comprendre le Web — terminé', en: 'Understanding the Web — completed' },
       {
         fr: 'Découvrez les fondamentaux de l’UX design — terminé',
         en: 'UX design fundamentals — completed',
       },
       {
+        fr: 'Créez des animations CSS modernes — terminé (3/3 objectifs pédagogiques)',
+        en: 'Build modern CSS animations — completed (3/3 learning objectives)',
+      },
+      {
         fr: 'Créez votre premier site avec WordPress 6 — terminé',
         en: 'Build your first site with WordPress 6 — completed',
       },
-      { fr: 'Créez une maquette web avec Figma — 91 %', en: 'Design a web mockup with Figma — 91%' },
-      { fr: 'Créez des animations CSS modernes — 95 %', en: 'Build modern CSS animations — 95%' },
+      { fr: 'Allez plus loin avec WordPress — terminé', en: 'Go further with WordPress — completed' },
+      { fr: 'Mettez en ligne votre site web — terminé', en: 'Put your website online — completed' },
+      {
+        fr: 'Objectif IA : initiez-vous à l’intelligence artificielle — terminé',
+        en: 'AI goal: get started with artificial intelligence — completed',
+      },
+      {
+        fr: 'Comprenez et analysez du code grâce à GitHub Copilot et Copilot Chat — terminé',
+        en: 'Understand and analyze code with GitHub Copilot and Copilot Chat — completed',
+      },
+      { fr: 'Créez une maquette web avec Figma — 91 % de progression', en: 'Design a web mockup with Figma — 91% progress' },
+      {
+        fr: 'Adoptez Visual Studio comme environnement de développement — 73 % de progression',
+        en: 'Adopt Visual Studio as your development environment — 73% progress',
+      },
+    ],
+    screenshots: [
+      {
+        file: 'openclassrooms-cours-suivis.webp',
+        fr: 'Espace étudiant OpenClassrooms : cours suivis (animations CSS terminé, Figma 91 %, Objectif IA terminé, Visual Studio 73 %)',
+        en: 'OpenClassrooms student area: followed courses (CSS animations completed, Figma 91%, AI completed, Visual Studio 73%)',
+      },
+      {
+        file: 'openclassrooms-cours-wordpress.webp',
+        fr: 'Cours suivis : WordPress 6, Allez plus loin avec WordPress, Mettez en ligne votre site web (terminés)',
+        en: 'Followed courses: WordPress 6, Go further with WordPress, Put your website online (completed)',
+      },
+      {
+        fr: 'Cours suivis : Comprendre le Web, animations CSS, fondamentaux de l’UX design, GitHub Copilot (terminés)',
+        en: 'Followed courses: Understanding the Web, CSS animations, UX design fundamentals, GitHub Copilot (completed)',
+        file: 'openclassrooms-cours-web-ux.webp',
+      },
+      {
+        file: 'openclassrooms-css.webp',
+        fr: 'Cours « Créez des animations CSS modernes » : progression 100 %, 3 objectifs pédagogiques sur 3',
+        en: 'Course "Build modern CSS animations": 100% progress, 3 of 3 learning objectives',
+      },
     ],
     pdf: {
       fr: 'syntheses/synthese-openclassrooms-fr.pdf',
@@ -283,118 +327,88 @@ export const CERTIFICATIONS: Certification[] = [
     fr: {
       title: 'OpenClassrooms — Web & UX',
       resume:
-        "Cours en ligne sur le front-end et l'UX : fondamentaux de l'UX design, " +
-        "WordPress, maquettes avec Figma et animations CSS modernes.",
+        "Cours en ligne sur le web, l'UX et le développement : fondamentaux du " +
+        "Web, UX design, WordPress, mise en ligne, maquettes Figma, animations " +
+        "CSS, IA et GitHub Copilot.",
       presentation:
-        "OpenClassrooms propose des cours en ligne certifiants. Je m'y suis " +
-        "concentré sur le front-end et l'UX : fondamentaux de l'UX design, " +
-        "création de site avec WordPress, maquettage avec Figma et " +
-        "animations CSS modernes.",
+        "OpenClassrooms propose des cours en ligne. Depuis janvier 2026, j'ai " +
+        "suivi en autonomie plusieurs cours autour du web et du développement : " +
+        "les fondamentaux du Web, l'UX design, la création et la mise en ligne " +
+        "d'un site avec WordPress, le maquettage avec Figma, les animations CSS " +
+        "modernes, une initiation à l'intelligence artificielle et l'analyse de " +
+        "code avec GitHub Copilot. D'autres cours sont en cours, comme Figma et " +
+        "Visual Studio.",
       contenu: [
+        'Comprendre le Web (cours terminé)',
         "Les fondamentaux de l'UX design (cours terminé)",
-        'Créer son premier site avec WordPress 6 (cours terminé)',
-        'Créer une maquette web avec Figma (91 % du cours)',
-        'Créer des animations CSS modernes (95 % du cours)',
+        'Créer des animations CSS modernes (cours terminé, 3/3 objectifs)',
+        'Créer son premier site avec WordPress 6, puis aller plus loin avec WordPress (cours terminés)',
+        'Mettre en ligne son site web (cours terminé)',
+        "Objectif IA : s'initier à l'intelligence artificielle (cours terminé)",
+        'Comprendre et analyser du code avec GitHub Copilot et Copilot Chat (cours terminé)',
+        'Créer une maquette web avec Figma (91 % de progression)',
+        'Adopter Visual Studio comme environnement de développement (73 % de progression)',
       ],
       appris: [
-        "Les bases de l'UX design : comprendre un besoin utilisateur avant de coder",
-        'La prise en main de WordPress pour créer un site rapidement',
+        "Le fonctionnement du Web et les bases de l'UX design : comprendre un besoin utilisateur avant de coder",
+        'La prise en main de WordPress pour créer un site, puis le mettre en ligne',
         'Le prototypage et le maquettage avec Figma',
         'Des techniques CSS modernes pour animer une interface',
+        "Une première approche de l'intelligence artificielle et de GitHub Copilot pour comprendre du code",
       ],
       lienProjet:
         "Ces cours complètent directement mon profil de développeur web : " +
-        "ils couvrent la partie conception et UX en amont du code, que je ne " +
-        "vois pas autant en cours qu'en développement pur.",
+        "ils couvrent la conception, l'UX et la mise en ligne en amont et en " +
+        "aval du code, que je ne vois pas autant en cours qu'en " +
+        "développement pur.",
       lienBts:
-        "Renforce la compétence C3 (développer la présence en ligne de " +
-        "l'organisation) avec une approche plus centrée sur l'utilisateur " +
-        "final.",
+        "Bloc n° 1 — Support et mise à disposition de services informatiques : " +
+        "« Développer la présence en ligne de l'organisation » (UX, WordPress, " +
+        "maquettes, animations, mise en ligne) et « Organiser son " +
+        "développement professionnel » (cours suivis en autonomie).",
     },
     en: {
       title: 'OpenClassrooms — Web & UX',
       resume:
-        'Online courses on front-end and UX: UX design fundamentals, WordPress, ' +
-        'mockups with Figma and modern CSS animations.',
+        'Online courses on the web, UX and development: web fundamentals, UX ' +
+        'design, WordPress, going live, Figma mockups, CSS animations, AI and ' +
+        'GitHub Copilot.',
       presentation:
-        'OpenClassrooms offers certifying online courses. I focused on ' +
-        'front-end and UX: UX design fundamentals, building a site with ' +
-        'WordPress, mockups with Figma, and modern CSS animations.',
+        'OpenClassrooms offers online courses. Since January 2026, I have ' +
+        'independently followed several courses on the web and development: ' +
+        'web fundamentals, UX design, building and publishing a site with ' +
+        'WordPress, mockups with Figma, modern CSS animations, an introduction ' +
+        'to artificial intelligence and code analysis with GitHub Copilot. ' +
+        'Other courses are in progress, such as Figma and Visual Studio.',
       contenu: [
+        'Understanding the Web (course completed)',
         'UX design fundamentals (course completed)',
-        'Building your first site with WordPress 6 (course completed)',
-        'Designing a web mockup with Figma (91% of the course)',
-        'Building modern CSS animations (95% of the course)',
+        'Building modern CSS animations (course completed, 3/3 objectives)',
+        'Building your first site with WordPress 6, then going further with WordPress (courses completed)',
+        'Putting your website online (course completed)',
+        'AI goal: getting started with artificial intelligence (course completed)',
+        'Understanding and analyzing code with GitHub Copilot and Copilot Chat (course completed)',
+        'Designing a web mockup with Figma (91% progress)',
+        'Adopting Visual Studio as your development environment (73% progress)',
       ],
       appris: [
-        'UX design basics: understanding a user need before writing code',
-        'Getting started with WordPress to build a site quickly',
+        'How the Web works and UX design basics: understanding a user need before writing code',
+        'Getting started with WordPress to build a site, then publish it',
         'Prototyping and mockups with Figma',
         'Modern CSS techniques to animate an interface',
+        'A first approach to artificial intelligence and GitHub Copilot to understand code',
       ],
       lienProjet:
         'These courses directly complement my web developer profile: they ' +
-        "cover the design and UX side upstream of the code, which I don't see " +
-        'as much in class as pure development.',
+        'cover design, UX and going live, upstream and downstream of the code, ' +
+        "which I don't see as much in class as pure development.",
       lienBts:
-        "Reinforces competency C3 (developing the organization's online " +
-        'presence) with a more user-centered approach.',
+        'Block 1 — Support and delivery of IT services: "Develop the ' +
+        'organization\'s online presence" (UX, WordPress, mockups, ' +
+        'animations, going live) and "Organize your professional ' +
+        'development" (courses followed independently).',
     },
   },
-<<<<<<< HEAD
-=======
-  {
-    id: 'unity',
-    provider: 'Unity',
-    screenshots: [
-      {
-        file: 'unity-projet.webp',
-        fr: 'Mon projet Unity : parcours de plateforme (vue de la scène)',
-        en: 'My Unity project: platformer course (scene view)',
-      },
-    ],
-    fr: {
-      title: 'Unity — Développement de jeu vidéo (C#)',
-      presentation:
-        "En dehors des cours, j'ai exploré le moteur Unity avec un petit " +
-        "jeu de plateforme en C# : gestion des collisions, des zones de " +
-        "chute et de réapparition, machine à états simple pour le joueur.",
-      appris: [
-        "L'écriture de scripts C# orientés composants (Unity utilise MonoBehaviour, différent d'une appli C# classique)",
-        'La gestion des collisions et des triggers (OnTriggerEnter)',
-        "L'usage des coroutines pour des actions étalées dans le temps (chute, réapparition)",
-      ],
-      lienProjet:
-        "Renforce mes compétences C#, déjà pratiquées en cours (machine à " +
-        "café, MusicAtoutV1 en WinForms/Entity Framework Core) mais dans un " +
-        "contexte très différent : l'event-driven du moteur de jeu plutôt " +
-        "que le MVC classique.",
-      lienBts:
-        "Diversifie les langages et paradigmes pratiqués au-delà du " +
-        "programme, utile pour montrer une curiosité technique au jury.",
-    },
-    en: {
-      title: 'Unity — Game development (C#)',
-      presentation:
-        "Outside of class, I explored the Unity engine with a small " +
-        "platformer built in C#: collision handling, fall and respawn " +
-        "zones, a simple state machine for the player.",
-      appris: [
-        'Writing component-based C# scripts (Unity uses MonoBehaviour, quite different from a classic C# app)',
-        'Handling collisions and triggers (OnTriggerEnter)',
-        'Using coroutines for actions spread over time (falling, respawning)',
-      ],
-      lienProjet:
-        'Reinforces my C# skills, already practiced in class (coffee ' +
-        'machine app, MusicAtoutV1 in WinForms/Entity Framework Core) but ' +
-        'in a very different context: the game engine\u2019s event-driven ' +
-        'model rather than classic MVC.',
-      lienBts:
-        'Diversifies the languages and paradigms practiced beyond the ' +
-        'curriculum — useful to show technical curiosity to the jury.',
-    },
-  },
->>>>>>> 63937effe511208b151dfae2bb306c0980f6ad2b
 ];
 
 /** Les certifications d'une année donnée, dans l'ordre du tableau ci-dessus. */
