@@ -6,6 +6,7 @@ import { alternateUrl, homeUrl, assetUrl } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import CursorHalo from '../components/CursorHalo.astro';
 
 interface Props {
   lang: Lang;
@@ -113,6 +114,7 @@ const enUrl = lang === 'en' ? hereUrl : otherUrl;
     </main>
 
     <Footer lang={lang} />
+    <CursorHalo />
 
     <!-- Bascule du theme : met a jour data-theme, persiste, ajuste theme-color -->
     <script is:inline>

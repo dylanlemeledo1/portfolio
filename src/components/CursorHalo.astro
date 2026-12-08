@@ -1,0 +1,146 @@
+---
+// Finitions visuelles du site :
+//  1. une barre de défilement aux couleurs du dégradé ;
+//  2. un halo (point + cercle) qui suit la souris, sur ordinateur uniquement.
+//
+// Le vrai curseur reste visible (accessibilité). Le halo est désactivé sur
+// écran tactile et pour les personnes qui ont demandé « réduire les animations ».
+// Pour tout retirer : supprime <CursorHalo /> dans src/layouts/BaseLayout.astro.
+---
+
+<div class="cursor-ring" aria-hidden="true"></div>
+<div class="cursor-dot" aria-hidden="true"></div>
+
+<script is:inline>
+  (function () {
+    var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!fine || calm) return;
+
+    var ring = document.querySelector('.cursor-ring');
+    var dot = document.querySelector('.cursor-dot');
+    if (!ring || !dot) return;
+
+    var root = document.documentElement;
+    var mx = -100,
+      my = -100,
+      rx = -100,
+      ry = -100,
+      running = false;
+    var INTERACTIVE = 'a, button, summary, input, textarea, select, label, [role="button"]';
+
+    function frame() {
+      // le cercle rattrape doucement le point (effet de traîne)
+      rx += (mx - rx) * 0.18;
+      ry += (my - ry) * 0.18;
+      dot.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0) translate(-50%,-50%)';
+      ring.style.transform = 'translate3d(' + rx + 'px,' + ry + 'px,0) translate(-50%,-50%)';
+      if (Math.abs(mx - rx) > 0.1 || Math.abs(my - ry) > 0.1) {
+        requestAnimationFrame(frame);
+      } else {
+        running = false;
+      }
+    }
+
+    document.addEventListener(
+      'pointermove',
+      function (e) {
+        if (e.pointerType !== 'mouse') return;
+        mx = e.clientX;
+        my = e.clientY;
+        root.classList.add('halo-on');
+        if (!running) {
+          running = true;
+          requestAnimationFrame(frame);
+        }
+      },
+      { passive: true }
+    );
+
+    document.addEventListener('mouseover', function (e) {
+      var t = e.target;
+      root.classList.toggle('halo-link', !!(t && t.closest && t.closest(INTERACTIVE)));
+    });
+    document.addEventListener('mousedown', function () {
+      root.classList.add('halo-down');
+    });
+    document.addEventListener('mouseup', function () {
+      root.classList.remove('halo-down');
+    });
+    document.documentElement.addEventListener('mouseleave', function () {
+      root.classList.remove('halo-on');
+    });
+  })();
+</script>
+
+<style is:global>
+  /* ---------- Barre de défilement ---------- */
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--bg-soft);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--accent), var(--accent-2), var(--accent-3));
+    border-radius: 999px;
+    border: 3px solid var(--bg-soft);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    border-width: 2px;
+  }
+  /* Firefox ne sait pas faire de dégradé : une couleur unie suffit */
+  @supports (-moz-appearance: none) {
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) var(--bg-soft);
+    }
+  }
+
+  /* ---------- Halo de la souris ---------- */
+  .cursor-ring,
+  .cursor-dot {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease, width 0.2s ease, height 0.2s ease, background-color 0.2s ease;
+  }
+  .cursor-ring {
+    width: 34px;
+    height: 34px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+  }
+  .cursor-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent-2);
+    box-shadow: 0 0 0 1.5px var(--bg);
+  }
+  html.halo-on .cursor-ring,
+  html.halo-on .cursor-dot {
+    opacity: 1;
+  }
+  /* au-dessus d'un lien ou d'un bouton, le cercle grossit */
+  html.halo-link .cursor-ring {
+    width: 52px;
+    height: 52px;
+    /* fond très léger : le texte dessous reste lisible */
+    background-color: rgba(162, 28, 175, 0.1);
+  }
+  html.halo-down .cursor-ring {
+    width: 26px;
+    height: 26px;
+  }
+  @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+    .cursor-ring,
+    .cursor-dot {
+      display: none;
+    }
+  }
+</style>
