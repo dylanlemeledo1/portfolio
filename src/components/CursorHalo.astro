@@ -4,7 +4,8 @@
 //  2. un halo (point + cercle) qui suit la souris, sur ordinateur uniquement.
 //
 // Le vrai curseur reste visible (accessibilité). Le halo est désactivé sur
-// écran tactile et pour les personnes qui ont demandé « réduire les animations ».
+// écran tactile. Si « réduire les animations » est activé, le halo reste
+// affiché mais sans traîne ni transition (il suit la souris à l'identique).
 // Pour tout retirer : supprime <CursorHalo /> dans src/layouts/BaseLayout.astro.
 ---
 
@@ -15,13 +16,14 @@
   (function () {
     var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!fine || calm) return;
+    if (!fine) return;
 
     var ring = document.querySelector('.cursor-ring');
     var dot = document.querySelector('.cursor-dot');
     if (!ring || !dot) return;
 
     var root = document.documentElement;
+    if (calm) root.classList.add('halo-calm');
     var mx = -100,
       my = -100,
       rx = -100,
@@ -31,8 +33,13 @@
 
     function frame() {
       // le cercle rattrape doucement le point (effet de traîne)
-      rx += (mx - rx) * 0.18;
-      ry += (my - ry) * 0.18;
+      if (calm) {
+        rx = mx;
+        ry = my;
+      } else {
+        rx += (mx - rx) * 0.18;
+        ry += (my - ry) * 0.18;
+      }
       dot.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0) translate(-50%,-50%)';
       ring.style.transform = 'translate3d(' + rx + 'px,' + ry + 'px,0) translate(-50%,-50%)';
       if (Math.abs(mx - rx) > 0.1 || Math.abs(my - ry) > 0.1) {
@@ -137,7 +144,12 @@
     width: 26px;
     height: 26px;
   }
-  @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  /* « réduire les animations » : pas de transition, le halo suit sans traîne */
+  html.halo-calm .cursor-ring,
+  html.halo-calm .cursor-dot {
+    transition: none;
+  }
+  @media (hover: none), (pointer: coarse) {
     .cursor-ring,
     .cursor-dot {
       display: none;
