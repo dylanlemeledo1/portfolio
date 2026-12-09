@@ -1,0 +1,221 @@
+---
+// Page détaillée d'un projet : présentation, fonctionnalités, technologies,
+// liens, et — pour les jeux — la démo jouable directement dans la page.
+// Utilisée par /projets/<id> et /en/projets/<id>.
+import { useTranslations, assetUrl, pageUrl } from '../i18n/utils';
+import type { Lang } from '../i18n/ui';
+import { PROJECT_DETAILS } from '../data/projectDetails';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+  project: any;
+}
+const { lang, project: p } = Astro.props;
+const t = useTranslations(lang);
+const detail = PROJECT_DETAILS[p.id]?.[lang] ?? { features: [], appris: [] };
+const playSrc = p.play ? assetUrl(p.play) : '';
+---
+
+<article class="section pd" aria-labelledby="pd-title">
+  <div class="container pd-inner">
+    <a class="pd-back" href={pageUrl(lang, 'projets')}>
+      <Icon name="arrowRight" />
+      {t('projects.back')}
+    </a>
+
+    <header>
+      <p class="kicker">{t('projects.kicker')}</p>
+      <h1 id="pd-title" class="section-title">{p.title}</h1>
+      <p class="pd-lead">{p[lang].description}</p>
+    </header>
+
+    <ul class="pd-tech" role="list" aria-label={t('projects.tech')}>
+      {p.tech.map((x: string) => <li>{x}</li>)}
+    </ul>
+
+    <div class="pd-links">
+      {
+        p.repo && (
+          <a class="btn btn-secondary" href={p.repo} target="_blank" rel="noopener noreferrer">
+            <Icon name="github" />
+            {t('projects.code')}
+          </a>
+        )
+      }
+      {
+        p.demo && (
+          <a class="btn btn-secondary" href={p.demo} target="_blank" rel="noopener noreferrer">
+            <Icon name="external" />
+            {t('projects.demo')}
+          </a>
+        )
+      }
+    </div>
+
+    {
+      playSrc && (
+        <section class="pd-play" aria-labelledby="pd-play-title">
+          <h2 id="pd-play-title" class="pd-h2">{t('projects.play')}</h2>
+          <div class="pd-stage" data-pd-stage>
+            <button type="button" class="btn btn-primary pd-start" data-pd-start data-src={playSrc}>
+              <Icon name="arrowRight" />
+              {t('projects.playStart')}
+            </button>
+          </div>
+          <p class="pd-hint">
+            {t('projects.playHint')}{' '}
+            <a href={playSrc} target="_blank" rel="noopener noreferrer">
+              {t('projects.playFullscreen')}
+            </a>
+          </p>
+        </section>
+      )
+    }
+
+    {
+      detail.features.length > 0 && (
+        <section aria-labelledby="pd-feat-title">
+          <h2 id="pd-feat-title" class="pd-h2">{t('projects.features')}</h2>
+          <ul class="pd-list">
+            {detail.features.map((f: string) => <li>{f}</li>)}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      detail.appris.length > 0 && (
+        <section aria-labelledby="pd-learn-title">
+          <h2 id="pd-learn-title" class="pd-h2">{t('projects.learned')}</h2>
+          <ul class="pd-list">
+            {detail.appris.map((f: string) => <li>{f}</li>)}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+</article>
+
+<script is:inline>
+  (function () {
+    var btn = document.querySelector('[data-pd-start]');
+    var stage = document.querySelector('[data-pd-stage]');
+    if (!btn || !stage) return;
+    btn.addEventListener('click', function () {
+      var f = document.createElement('iframe');
+      f.src = btn.getAttribute('data-src');
+      f.title = document.getElementById('pd-title').textContent;
+      f.allow = 'autoplay; fullscreen';
+      f.className = 'pd-frame';
+      stage.replaceChildren(f);
+      f.focus();
+    });
+  })();
+</script>
+
+<style is:global>
+  .pd-inner {
+    max-width: 52rem;
+  }
+  .pd-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    margin-bottom: 1.5rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .pd-back svg {
+    width: 1rem;
+    height: 1rem;
+    transform: rotate(180deg);
+  }
+  .pd-back:hover {
+    color: var(--accent);
+  }
+  .pd-lead {
+    font-size: var(--step-1);
+    color: var(--text-muted);
+    max-width: 60ch;
+  }
+  .pd-tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    margin-block: 1.75rem 1.25rem;
+  }
+  .pd-tech li {
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background: var(--bg-soft);
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+  .pd-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 2.5rem;
+  }
+  .pd-links:empty {
+    display: none;
+  }
+  .pd-links .btn svg,
+  .pd-start svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .pd-h2 {
+    font-size: var(--step-2);
+    margin-bottom: 1rem;
+  }
+  .pd-inner section {
+    margin-top: 2.75rem;
+  }
+  .pd-list {
+    display: grid;
+    gap: 0.6rem;
+    padding-left: 1.25rem;
+  }
+  .pd-list li::marker {
+    color: var(--accent);
+  }
+  .pd-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    max-height: 70vh;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--bg-soft);
+    overflow: hidden;
+  }
+  .pd-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #000;
+  }
+  .pd-hint {
+    margin-top: 0.75rem;
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+  .pd-hint a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  @media print {
+    .pd-play {
+      display: none;
+    }
+  }
+</style>

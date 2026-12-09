@@ -1,0 +1,131 @@
+---
+// Frise verticale du parcours (page Parcours). Seules des informations déjà
+// présentes sur le site sont utilisées. Pour modifier : édite la liste ci-dessous.
+import { pageUrl } from '../i18n/utils';
+import type { Lang } from '../i18n/ui';
+import { STAGE } from '../data/stage';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const L = {
+  fr: {
+    title: 'Mon parcours en frise',
+    items: [
+      { when: '1ère année', title: 'IUT informatique — Laval', text: 'Première année avant la réorientation vers le BTS SIO.' },
+      { when: 'Promotion 2027', title: 'BTS SIO option SLAM — Lycée Carcouët, Nantes', text: 'Solutions logicielles et applications métiers : développement web et applications.' },
+      { when: STAGE.fr.period, title: 'Stage — IP Développement', text: 'Refonte du parcours de commande du projet MSP (13 pages produit) et intégration de l’API REST Dolibarr.', link: 'stage', linkText: 'Voir le stage' },
+      { when: 'BTS 2e année', title: 'Certifications', text: 'Unity, TryHackMe et OpenClassrooms, avec une fiche de synthèse pour chacune.', link: 'certifications', linkText: 'Voir les certifications' },
+      { when: 'Objectif', title: 'Devenir développeur web', text: 'À la recherche d’un stage pour continuer à progresser.' },
+    ],
+  },
+  en: {
+    title: 'My journey timeline',
+    items: [
+      { when: 'First year', title: 'IUT Computer Science — Laval', text: 'First year before switching to the BTS SIO.' },
+      { when: 'Class of 2027', title: 'BTS SIO, SLAM track — Lycée Carcouët, Nantes', text: 'Software solutions and business applications: web and application development.' },
+      { when: STAGE.en.period, title: 'Internship — IP Développement', text: 'Rebuilt the order flow of the MSP project (13 product pages) and integrated the Dolibarr REST API.', link: 'stage', linkText: 'See the internship' },
+      { when: 'BTS year 2', title: 'Certifications', text: 'Unity, TryHackMe and OpenClassrooms, each with a synthesis sheet.', link: 'certifications', linkText: 'See the certifications' },
+      { when: 'Goal', title: 'Become a web developer', text: 'Looking for an internship to keep growing.' },
+    ],
+  },
+}[lang];
+---
+
+<section class="section timeline-section" aria-labelledby="timeline-title">
+  <div class="container">
+    <h2 id="timeline-title" class="tl-title">{L.title}</h2>
+    <ol class="tl" role="list">
+      {
+        L.items.map((it) => (
+          <li class="tl-item reveal">
+            <span class="tl-dot" aria-hidden="true" />
+            <p class="tl-when">{it.when}</p>
+            <h3 class="tl-name">{it.title}</h3>
+            <p class="tl-text">{it.text}</p>
+            {it.link && (
+              <a class="tl-link" href={pageUrl(lang, it.link)}>
+                {it.linkText}
+              </a>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .tl-title {
+    font-size: var(--step-2);
+    margin-bottom: 2rem;
+  }
+  .tl {
+    position: relative;
+    list-style: none;
+    max-width: 44rem;
+    padding-left: 2.25rem;
+  }
+  /* la ligne verticale en dégradé */
+  .tl::before {
+    content: '';
+    position: absolute;
+    left: 0.55rem;
+    top: 0.4rem;
+    bottom: 0.4rem;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--gradient);
+    opacity: 0.55;
+  }
+  .tl-item {
+    position: relative;
+    padding-bottom: 2.25rem;
+  }
+  .tl-item:last-child {
+    padding-bottom: 0;
+  }
+  .tl-dot {
+    position: absolute;
+    left: -2.25rem;
+    top: 0.2rem;
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 3px solid var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+  .tl-when {
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .tl-name {
+    font-size: var(--step-1);
+    margin-block: 0.2rem 0.35rem;
+  }
+  .tl-text {
+    color: var(--text-muted);
+    max-width: 55ch;
+  }
+  .tl-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    margin-top: 0.25rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  @media print {
+    .tl-item {
+      break-inside: avoid;
+    }
+  }
+</style>

@@ -102,6 +102,14 @@ export const ui = {
     'projects.playClose': 'Fermer le jeu',
     'projects.playFullscreen': 'Ouvrir en plein écran',
     'projects.tech': 'Technologies utilisées',
+    'projects.details': 'Voir le détail',
+    'projects.back': 'Retour aux projets',
+    'projects.features': 'Fonctionnalités',
+    'projects.learned': "Ce que j'ai appris",
+    'projects.playStart': 'Lancer le jeu',
+    'projects.playHint': 'Le jeu se charge au clic.',
+    'hero.typed.1': 'Étudiant en BTS SIO SLAM',
+    'hero.typed.2': 'Passionné de 3D interactive',
 
     // --- Compétences ---
     'competences.kicker': 'Épreuve E5 — Bloc 1',
@@ -292,6 +300,14 @@ export const ui = {
     'projects.playClose': 'Close game',
     'projects.playFullscreen': 'Open fullscreen',
     'projects.tech': 'Tech used',
+    'projects.details': 'View details',
+    'projects.back': 'Back to projects',
+    'projects.features': 'Features',
+    'projects.learned': 'What I learned',
+    'projects.playStart': 'Start the game',
+    'projects.playHint': 'The game loads on click.',
+    'hero.typed.1': 'BTS SIO SLAM student',
+    'hero.typed.2': 'Into interactive 3D',
 
     // --- Skills ---
     'competences.kicker': 'E5 exam — Block 1',

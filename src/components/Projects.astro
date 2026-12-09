@@ -1,6 +1,6 @@
 ---
 import { PROJECTS } from '../data/site';
-import { useTranslations, assetUrl } from '../i18n/utils';
+import { useTranslations, assetUrl, pageUrl } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
 import Icon from './Icon.astro';
 
@@ -43,6 +43,11 @@ const CardHeading = headingLevel === 'h1' ? 'h2' : 'h3';
             </ul>
 
             <div class="project-links">
+              <a class="project-link" href={pageUrl(lang, `projets/${p.id}`)}>
+                <Icon name="arrowRight" />
+                <span>{t('projects.details')}</span>
+                <span class="visually-hidden">— {p.title}</span>
+              </a>
               {p.repo && (
                 <a
                   class="project-link"

@@ -9,6 +9,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CursorHalo from '../components/CursorHalo.astro';
 import CardFx from '../components/CardFx.astro';
+import ReadingProgress from '../components/ReadingProgress.astro';
 
 interface Props {
   lang: Lang;
@@ -113,6 +114,7 @@ const enUrl = lang === 'en' ? hereUrl : otherUrl;
   <body>
     <a class="skip-link" href="#main">{t('skip.link')}</a>
 
+    <ReadingProgress />
     <Header lang={lang} />
 
     <main id="main">

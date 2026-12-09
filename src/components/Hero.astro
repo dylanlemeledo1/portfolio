@@ -22,7 +22,16 @@ const t = useTranslations(lang);
 
     <p class="hero-greeting">{t('hero.greeting')}</p>
     <h1 id="hero-title" class="hero-name">{SITE.name}</h1>
-    <p class="hero-role gradient-text">{t('hero.role')}</p>
+    <p class="hero-role gradient-text">
+      <span class="visually-hidden">{t('hero.role')}</span>
+      <span
+        aria-hidden="true"
+        class="typed"
+        data-typed
+        data-phrases={JSON.stringify([t('hero.role'), t('hero.typed.1'), t('hero.typed.2')])}
+        >{t('hero.role')}</span
+      >
+    </p>
     <p class="hero-tagline">{t('hero.tagline')}</p>
 
     <div class="hero-cta">
@@ -55,6 +64,51 @@ const t = useTranslations(lang);
     </ul>
   </div>
 </section>
+
+<script is:inline>
+  // Le titre alterne entre plusieurs phrases, façon machine à écrire.
+  // Le vrai rôle reste lisible par les lecteurs d'écran (texte masqué ci-dessus).
+  // Avec « réduire les animations » : aucune animation, le titre reste fixe.
+  (function () {
+    var el = document.querySelector('[data-typed]');
+    if (!el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var phrases;
+    try {
+      phrases = JSON.parse(el.getAttribute('data-phrases'));
+    } catch (e) {
+      return;
+    }
+    if (!phrases || phrases.length < 2) return;
+    var i = 0; // phrase en cours
+    var n = phrases[0].length; // nombre de lettres affichées
+    var erasing = true; // on commence par effacer la 1re phrase
+    function tick() {
+      var delay;
+      if (erasing) {
+        n--;
+        delay = 28;
+        if (n <= 0) {
+          n = 0;
+          i = (i + 1) % phrases.length;
+          erasing = false;
+          delay = 350;
+        }
+      } else {
+        n++;
+        delay = 55;
+        if (n >= phrases[i].length) {
+          n = phrases[i].length;
+          erasing = true;
+          delay = 2200;
+        }
+      }
+      el.textContent = phrases[i].slice(0, n) || '\u200b';
+      setTimeout(tick, delay);
+    }
+    setTimeout(tick, 2600);
+  })();
+</script>
 
 <style>
   .hero {
@@ -114,6 +168,35 @@ const t = useTranslations(lang);
     font-weight: 700;
     margin-bottom: 1.5rem;
     width: fit-content;
+  }
+  .typed {
+    display: inline-block;
+    min-height: 1.25em;
+  }
+  .typed::after {
+    content: '';
+    display: inline-block;
+    width: 0.09em;
+    height: 0.95em;
+    margin-left: 0.08em;
+    vertical-align: -0.08em;
+    background: var(--accent-2);
+    animation: caret 1s steps(1) infinite;
+  }
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
+  @media (max-width: 40rem) {
+    .hero-role {
+      min-height: 2.5em;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .typed::after {
+      display: none;
+    }
   }
   .hero-tagline {
     font-size: var(--step-1);
