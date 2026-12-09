@@ -11,6 +11,7 @@ import {
   type CertYear,
 } from '../data/certifications';
 import Icon from './Icon.astro';
+import CertPresenter from './CertPresenter.astro';
 
 interface Props {
   lang: Lang;
@@ -42,6 +43,7 @@ const columns = CERTIFICATIONS;
         <Icon name="download" />
         {t('certifications.oralPdf')}
       </a>
+      <CertPresenter lang={lang} />
     </header>
 
     {
