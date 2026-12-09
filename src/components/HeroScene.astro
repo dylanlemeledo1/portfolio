@@ -1,0 +1,262 @@
+---
+// Scène 3D interactive de l'accueil (Three.js), purement décorative.
+//  - un noyau « nœud » lumineux entouré d'une cage et de petits satellites ;
+//  - suit la souris, se fait attraper et tourner (glisser) avec de l'inertie ;
+//  - reprend automatiquement les couleurs de la palette choisie (clair/sombre inclus) ;
+//  - chargée seulement quand le navigateur est libre (le site s'affiche d'abord) ;
+//  - en pause hors écran / onglet caché ; image fixe si « réduire les animations »
+//    est activé ; rien du tout si WebGL n'est pas disponible.
+// Pour la retirer : supprime <HeroScene /> dans src/components/Hero.astro.
+---
+
+<div class="hero-scene" aria-hidden="true" data-hero-scene>
+  <canvas></canvas>
+</div>
+
+<script>
+  const wrap = document.querySelector<HTMLElement>('[data-hero-scene]');
+  const canvas = wrap?.querySelector('canvas') as HTMLCanvasElement | null;
+
+  async function start() {
+    if (!wrap || !canvas) return;
+    // WebGL disponible ?
+    try {
+      const probe = document.createElement('canvas');
+      if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) return;
+    } catch {
+      return;
+    }
+
+    const THREE = await import('three');
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const root = document.documentElement;
+
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 50);
+    camera.position.z = 7;
+
+    const group = new THREE.Group();
+    scene.add(group);
+
+    // Noyau : un nœud torique brillant
+    const core = new THREE.Mesh(
+      new THREE.TorusKnotGeometry(1, 0.32, 180, 24),
+      new THREE.MeshStandardMaterial({ roughness: 0.25, metalness: 0.35 })
+    );
+    group.add(core);
+
+    // Cage en fil de fer autour du noyau
+    const cage = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.9, 1),
+      new THREE.MeshBasicMaterial({ wireframe: true, transparent: true, opacity: 0.35 })
+    );
+    group.add(cage);
+
+    // Satellites en orbite (3 anneaux inclinés)
+    const sats: { mesh: any; pivot: any; speed: number }[] = [];
+    const satMat = [0, 1, 2].map(() => new THREE.MeshStandardMaterial({ roughness: 0.3 }));
+    for (let i = 0; i < 3; i++) {
+      const pivot = new THREE.Group();
+      pivot.rotation.set(i * 1.05, i * 0.7, i * 0.4);
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 20), satMat[i]);
+      m.position.x = 2.55 + i * 0.25;
+      pivot.add(m);
+      group.add(pivot);
+      sats.push({ mesh: m, pivot, speed: 0.4 + i * 0.18 });
+    }
+
+    // Lumières (couleurs mises à jour avec la palette)
+    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+    const l1 = new THREE.PointLight(0xffffff, 60, 30);
+    l1.position.set(4, 3, 5);
+    const l2 = new THREE.PointLight(0xffffff, 45, 30);
+    l2.position.set(-5, -2, 3);
+    scene.add(l1, l2);
+
+    function applyColors() {
+      const cs = getComputedStyle(document.body);
+      const get = (n: string, f: string) => cs.getPropertyValue(n).trim() || f;
+      const a = new THREE.Color(get('--accent', '#4f46e5'));
+      const b = new THREE.Color(get('--accent-2', '#a21caf'));
+      const c = new THREE.Color(get('--accent-3', '#c2410c'));
+      (core.material as any).color.copy(a);
+      (core.material as any).emissive.copy(a).multiplyScalar(0.18);
+      (cage.material as any).color.copy(b);
+      l1.color.copy(b);
+      l2.color.copy(c);
+      satMat[0].color.copy(a);
+      satMat[1].color.copy(b);
+      satMat[2].color.copy(c);
+    }
+    applyColors();
+    // changement de palette ou de thème → on recolore
+    new MutationObserver(() => requestAnimationFrame(applyColors)).observe(root, {
+      attributes: true,
+      attributeFilter: ['data-theme', 'data-palette'],
+    });
+
+    function resize() {
+      const w = wrap!.clientWidth || 1;
+      const h = wrap!.clientHeight || 1;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.position.z = w / h < 0.9 ? 10 : 8.2;
+      camera.updateProjectionMatrix();
+    }
+    resize();
+    new ResizeObserver(resize).observe(wrap);
+
+    // Interaction : suivi souris + glisser avec inertie
+    let tx = 0;
+    let ty = 0; // inclinaison cible (souris)
+    let vx = 0;
+    let vy = 0; // vitesse de rotation (glisser)
+    let dragging = false;
+    let lx = 0;
+    let ly = 0;
+    let spinX = 0;
+    let spinY = 0;
+    let boost = 0; // petit coup d'accélération au clic
+
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType !== 'mouse') return;
+        tx = (e.clientY / window.innerHeight - 0.5) * 0.7;
+        ty = (e.clientX / window.innerWidth - 0.5) * 0.9;
+      },
+      { passive: true }
+    );
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      lx = e.clientX;
+      ly = e.clientY;
+      boost = 1;
+      canvas.setPointerCapture(e.pointerId);
+      wrap.classList.add('is-grabbing');
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      vy = (e.clientX - lx) * 0.01;
+      vx = (e.clientY - ly) * 0.01;
+      lx = e.clientX;
+      ly = e.clientY;
+      if (calm) {
+        spinY += vy;
+        spinX += vx;
+        render();
+      }
+    });
+    const stop = () => {
+      dragging = false;
+      wrap.classList.remove('is-grabbing');
+    };
+    canvas.addEventListener('pointerup', stop);
+    canvas.addEventListener('pointercancel', stop);
+
+    const clock = new THREE.Clock();
+    function render() {
+      group.rotation.x = spinX + tx * 0.6;
+      group.rotation.y = spinY + ty * 0.6;
+      renderer.render(scene, camera);
+    }
+
+    // Image fixe si « réduire les animations »
+    if (calm) {
+      cage.rotation.set(0.4, 0.5, 0);
+      sats.forEach((s, i) => (s.pivot.rotation.z += i));
+      render();
+      wrap.classList.add('is-ready');
+      return;
+    }
+
+    let visible = true;
+    new IntersectionObserver(([en]) => (visible = en.isIntersecting), { threshold: 0 }).observe(wrap);
+
+    function loop() {
+      requestAnimationFrame(loop);
+      if (!visible || document.hidden) {
+        clock.getDelta();
+        return;
+      }
+      const dt = Math.min(clock.getDelta(), 0.05);
+      if (!dragging) {
+        vx *= 0.94;
+        vy *= 0.94;
+      }
+      spinX += vx * 0.6;
+      spinY += vy * 0.6 + dt * 0.18;
+      boost *= 0.92;
+      core.rotation.x += dt * (0.25 + boost);
+      core.rotation.y += dt * (0.4 + boost * 1.5);
+      cage.rotation.y -= dt * 0.12;
+      cage.rotation.x += dt * 0.05;
+      sats.forEach((s) => (s.pivot.rotation.z += dt * s.speed));
+      render();
+    }
+    loop();
+    wrap.classList.add('is-ready');
+  }
+
+  if (wrap) {
+    const go = () => start().catch(() => {});
+    if ('requestIdleCallback' in window) (window as any).requestIdleCallback(go, { timeout: 1500 });
+    else setTimeout(go, 300);
+  }
+</script>
+
+<style>
+  .hero-scene {
+    position: absolute;
+    z-index: 0;
+    inset-block: 0;
+    right: 0;
+    width: min(34vw, 30rem);
+    opacity: 0;
+    transition: opacity 0.9s ease;
+    pointer-events: none;
+    /* fondu sur les bords pour que la scène se fonde dans la page */
+    mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+    -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+  }
+  .hero-scene.is-ready {
+    opacity: 1;
+  }
+  .hero-scene canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: pan-y;
+  }
+  /* Grand écran : la scène est à droite du texte et on peut l'attraper */
+  @media (min-width: 64rem) and (hover: hover) {
+    .hero-scene {
+      z-index: 2;
+      pointer-events: auto;
+      cursor: grab;
+    }
+    .hero-scene.is-grabbing {
+      cursor: grabbing;
+    }
+  }
+  /* Petit écran : décor discret derrière le texte, sans gêner la lecture ni le scroll */
+  @media (max-width: 63.99rem) {
+    .hero-scene {
+      width: 100%;
+      inset-block: 0 auto;
+      height: 22rem;
+      right: 0;
+      pointer-events: none;
+    }
+    .hero-scene.is-ready {
+      opacity: 0.2;
+    }
+  }
+  @media print {
+    .hero-scene {
+      display: none;
+    }
+  }
+</style>

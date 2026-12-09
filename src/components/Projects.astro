@@ -11,6 +11,8 @@ interface Props {
 const { lang, headingLevel = 'h2' } = Astro.props;
 const t = useTranslations(lang);
 const Heading = headingLevel;
+// les cartes sont un niveau en dessous du titre de la section
+const CardHeading = headingLevel === 'h1' ? 'h2' : 'h3';
 ---
 
 <section id="projects" class="section" aria-labelledby="projects-title">
@@ -29,7 +31,7 @@ const Heading = headingLevel;
               <span class="project-icon" aria-hidden="true">
                 <Icon name="code" />
               </span>
-              <h3 class="project-title">{p.title}</h3>
+              <CardHeading class="project-title">{p.title}</CardHeading>
             </div>
 
             <p class="project-desc">{p[lang].description}</p>
