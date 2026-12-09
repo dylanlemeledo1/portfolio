@@ -1,0 +1,107 @@
+---
+// Bandeau de technologies qui défile doucement sous l'accueil.
+// Les mots viennent de la liste SKILLS (src/data/site.ts) : rien à maintenir.
+// Pause au survol/focus ; immobile (liste qui passe à la ligne) si
+// « réduire les animations » est activé.
+import { SKILLS } from '../data/site';
+import { useTranslations } from '../i18n/utils';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const words = Array.from(new Set(SKILLS.flatMap((g) => [...g.items])));
+---
+
+<section class="marquee" aria-label={t('marquee.label')}>
+  <div class="marquee-track">
+    <ul class="marquee-list" role="list">
+      {words.map((w) => <li>{w}</li>)}
+    </ul>
+    <ul class="marquee-list" role="list" aria-hidden="true">
+      {words.map((w) => <li>{w}</li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .marquee {
+    overflow: hidden;
+    padding-block: 1.1rem;
+    border-block: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg-soft) 70%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee-scroll 45s linear infinite;
+  }
+  .marquee:hover .marquee-track,
+  .marquee:focus-within .marquee-track {
+    animation-play-state: paused;
+  }
+  .marquee-list {
+    display: flex;
+    flex-shrink: 0;
+    gap: 2.25rem;
+    padding-right: 2.25rem;
+    list-style: none;
+  }
+  .marquee-list li {
+    display: inline-flex;
+    align-items: center;
+    gap: 2.25rem;
+    font-size: var(--step-1);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .marquee-list li::after {
+    content: '';
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 2px;
+    background: var(--gradient);
+    transform: rotate(45deg);
+  }
+  @keyframes marquee-scroll {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee {
+      mask-image: none;
+      -webkit-mask-image: none;
+    }
+    .marquee-track {
+      animation: none;
+      width: auto;
+    }
+    .marquee-list {
+      flex-wrap: wrap;
+      justify-content: center;
+      padding-inline: var(--gutter);
+      gap: 0.6rem 1.75rem;
+    }
+    .marquee-list li {
+      gap: 1.75rem;
+      font-size: var(--step-0);
+    }
+    /* la copie décorative n'a pas de raison d'être sans défilement */
+    .marquee-list[aria-hidden='true'] {
+      display: none;
+    }
+  }
+  @media print {
+    .marquee {
+      display: none;
+    }
+  }
+</style>

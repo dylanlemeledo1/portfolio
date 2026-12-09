@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/palettes.css';
 import { SITE } from '../data/site';
 import { useTranslations } from '../i18n/utils';
 import { alternateUrl, homeUrl, assetUrl } from '../i18n/utils';
@@ -7,6 +8,7 @@ import type { Lang } from '../i18n/ui';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CursorHalo from '../components/CursorHalo.astro';
+import CardFx from '../components/CardFx.astro';
 
 interface Props {
   lang: Lang;
@@ -97,6 +99,10 @@ const enUrl = lang === 'en' ? hereUrl : otherUrl;
           ).matches;
           const theme = stored ?? (prefersDark ? 'dark' : 'light');
           document.documentElement.dataset.theme = theme;
+          const pal = localStorage.getItem('palette');
+          if (pal === 'neon' || pal === 'sunset' || pal === 'editorial') {
+            document.documentElement.dataset.palette = pal;
+          }
         } catch (e) {
           document.documentElement.dataset.theme = 'light';
         }
@@ -115,6 +121,7 @@ const enUrl = lang === 'en' ? hereUrl : otherUrl;
 
     <Footer lang={lang} />
     <CursorHalo />
+    <CardFx />
 
     <!-- Bascule du theme : met a jour data-theme, persiste, ajuste theme-color -->
     <script is:inline>

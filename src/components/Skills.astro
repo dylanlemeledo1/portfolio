@@ -36,10 +36,28 @@ const t = useTranslations(lang);
 </section>
 
 <style>
+  /* Grille « bento » : la 1re carte (langages) est plus grande */
   .skills-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
     gap: 1.25rem;
+  }
+  @media (min-width: 62rem) {
+    .skills-grid {
+      grid-template-columns: repeat(6, 1fr);
+    }
+    .skills-grid > :nth-child(1) {
+      grid-column: span 4;
+    }
+    .skills-grid > :nth-child(2) {
+      grid-column: span 2;
+    }
+    .skills-grid > :nth-child(n + 3) {
+      grid-column: span 3;
+    }
+    .skills-grid > :nth-child(1) .skill-cat {
+      font-size: var(--step-2);
+    }
   }
   .skill-card {
     padding: 1.5rem;

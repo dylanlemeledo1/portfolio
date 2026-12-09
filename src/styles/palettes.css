@@ -1,0 +1,148 @@
+/* ==========================================================================
+   PALETTES DE COULEURS — choisies avec le bouton « palette » du header.
+   "Aurore" est la palette de base (celle de global.css) : aucun attribut.
+   Les autres posent <html data-palette="neon|sunset|editorial">.
+   Tous les contrastes texte/fond ont été calculés (WCAG AA >= 4,5:1).
+   Ces règles sont plus spécifiques que les palettes par page de global.css,
+   donc une palette choisie s'applique à tout le site.
+   Réservé à l'écran : l'impression garde sa feuille de style noir et blanc.
+   ========================================================================== */
+@media screen {
+  /* Néon nuit — clair */
+  :root[data-palette='neon']:not([data-theme='dark']),
+  :root[data-palette='neon']:not([data-theme='dark']) body {
+    --bg: #f5fbff;
+    --bg-soft: #e8f6fd;
+    --bg-elevated: #ffffff;
+    --text: #0b1220;
+    --text-muted: #475569;
+    --text-faint: #586374;
+    --border: #cfe7f3;
+    --border-strong: #a9d3e8;
+    --accent: #0e7490;
+    --accent-hover: #155e75;
+    --accent-contrast: #ffffff;
+    --accent-soft: #e0f7fb;
+    --accent-2: #a21caf;
+    --accent-3: #4338ca;
+    --gradient: linear-gradient(135deg, #0e7490 0%, #a21caf 55%, #4338ca 100%);
+    --shadow: 0 1px 2px rgba(14, 116, 144, 0.08), 0 8px 24px rgba(14, 116, 144, 0.12);
+    --shadow-lg: 0 12px 40px rgba(14, 116, 144, 0.22);
+    --halo-strength: 20%;
+  }
+
+  /* Néon nuit — sombre */
+  :root[data-palette='neon'][data-theme='dark'],
+  :root[data-palette='neon'][data-theme='dark'] body {
+    --bg: #05060e;
+    --bg-soft: #0a0c1a;
+    --bg-elevated: #0f1224;
+    --text: #f4f7ff;
+    --text-muted: #a5b0cc;
+    --text-faint: #8b96b3;
+    --border: #1c2140;
+    --border-strong: #2e3563;
+    --accent: #22d3ee;
+    --accent-hover: #67e8f9;
+    --accent-contrast: #05060e;
+    --accent-soft: #082a3a;
+    --accent-2: #e879f9;
+    --accent-3: #818cf8;
+    --gradient: linear-gradient(135deg, #22d3ee 0%, #e879f9 55%, #818cf8 100%);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(34, 211, 238, 0.10);
+    --shadow-lg: 0 12px 40px rgba(34, 211, 238, 0.22);
+    --halo-strength: 38%;
+  }
+
+  /* Coucher de soleil — clair */
+  :root[data-palette='sunset']:not([data-theme='dark']),
+  :root[data-palette='sunset']:not([data-theme='dark']) body {
+    --bg: #fffaf3;
+    --bg-soft: #fff3e0;
+    --bg-elevated: #ffffff;
+    --text: #1c1917;
+    --text-muted: #57534e;
+    --text-faint: #665f58;
+    --border: #f3dfc7;
+    --border-strong: #e7c9a3;
+    --accent: #c2410c;
+    --accent-hover: #9a3412;
+    --accent-contrast: #ffffff;
+    --accent-soft: #ffedd5;
+    --accent-2: #be185d;
+    --accent-3: #92400e;
+    --gradient: linear-gradient(135deg, #c2410c 0%, #be185d 55%, #92400e 100%);
+    --shadow: 0 1px 2px rgba(194, 65, 12, 0.08), 0 8px 24px rgba(194, 65, 12, 0.12);
+    --shadow-lg: 0 12px 40px rgba(194, 65, 12, 0.22);
+    --halo-strength: 22%;
+  }
+
+  /* Coucher de soleil — sombre */
+  :root[data-palette='sunset'][data-theme='dark'],
+  :root[data-palette='sunset'][data-theme='dark'] body {
+    --bg: #160d0a;
+    --bg-soft: #1f1310;
+    --bg-elevated: #281813;
+    --text: #fff7ed;
+    --text-muted: #d6bba6;
+    --text-faint: #b99f8b;
+    --border: #3a2218;
+    --border-strong: #54321f;
+    --accent: #fb923c;
+    --accent-hover: #fdba74;
+    --accent-contrast: #160d0a;
+    --accent-soft: #3a1d0e;
+    --accent-2: #fb7185;
+    --accent-3: #fbbf24;
+    --gradient: linear-gradient(135deg, #fb923c 0%, #fb7185 55%, #fbbf24 100%);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.55);
+    --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.65);
+    --halo-strength: 34%;
+  }
+
+  /* Éditorial — clair */
+  :root[data-palette='editorial']:not([data-theme='dark']),
+  :root[data-palette='editorial']:not([data-theme='dark']) body {
+    --bg: #fafaf7;
+    --bg-soft: #f1f0ea;
+    --bg-elevated: #ffffff;
+    --text: #111111;
+    --text-muted: #4b4b45;
+    --text-faint: #62625b;
+    --border: #e2e0d6;
+    --border-strong: #c9c6b8;
+    --accent: #b91c1c;
+    --accent-hover: #991b1b;
+    --accent-contrast: #ffffff;
+    --accent-soft: #fbe9e7;
+    --accent-2: #7f1d1d;
+    --accent-3: #111111;
+    --gradient: linear-gradient(135deg, #111111 0%, #7f1d1d 55%, #b91c1c 100%);
+    --shadow: 0 1px 2px rgba(17, 17, 17, 0.06), 0 8px 24px rgba(17, 17, 17, 0.08);
+    --shadow-lg: 0 12px 40px rgba(17, 17, 17, 0.16);
+    --halo-strength: 8%;
+  }
+
+  /* Éditorial — sombre */
+  :root[data-palette='editorial'][data-theme='dark'],
+  :root[data-palette='editorial'][data-theme='dark'] body {
+    --bg: #0e0e0c;
+    --bg-soft: #161613;
+    --bg-elevated: #1c1c18;
+    --text: #f5f5f0;
+    --text-muted: #b5b5aa;
+    --text-faint: #9a9a8f;
+    --border: #2a2a25;
+    --border-strong: #3d3d35;
+    --accent: #f87171;
+    --accent-hover: #fca5a5;
+    --accent-contrast: #0e0e0c;
+    --accent-soft: #2a1515;
+    --accent-2: #fca5a5;
+    --accent-3: #f5f5f0;
+    --gradient: linear-gradient(135deg, #f5f5f0 0%, #fca5a5 55%, #f87171 100%);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.55);
+    --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.65);
+    --halo-strength: 14%;
+  }
+}

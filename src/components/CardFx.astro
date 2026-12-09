@@ -1,0 +1,83 @@
+---
+// Effets sur les cartes, uniquement avec une vraie souris :
+//  - « projecteur » : une lueur de la couleur d'accent suit la souris dans la carte ;
+//  - inclinaison 3D légère (cartes de compétences, de certifications, de projets).
+// L'inclinaison est coupée si « réduire les animations » est activé.
+// Pour tout retirer : supprime <CardFx /> dans src/layouts/BaseLayout.astro.
+---
+
+<script is:inline>
+  (function () {
+    var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (!fine) return;
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    var CARDS =
+      '.skill-card, .cert-card, .competence-card, .veille-card, .project-card, .about-card';
+    var TILT = '.skill-card, .cert-card, .project-card';
+
+    document.querySelectorAll(CARDS).forEach(function (el) {
+      el.classList.add('fx-card');
+      if (!calm && el.matches(TILT)) el.classList.add('fx-tilt');
+    });
+
+    document.addEventListener(
+      'pointermove',
+      function (e) {
+        if (e.pointerType !== 'mouse') return;
+        var el = e.target.closest && e.target.closest('.fx-card');
+        if (!el) return;
+        var r = el.getBoundingClientRect();
+        var x = e.clientX - r.left;
+        var y = e.clientY - r.top;
+        el.style.setProperty('--mx', x + 'px');
+        el.style.setProperty('--my', y + 'px');
+        if (el.classList.contains('fx-tilt')) {
+          el.style.setProperty('--ry', ((x / r.width - 0.5) * 7).toFixed(2) + 'deg');
+          el.style.setProperty('--rx', (-(y / r.height - 0.5) * 7).toFixed(2) + 'deg');
+        }
+      },
+      { passive: true }
+    );
+
+    document.addEventListener('mouseout', function (e) {
+      var el = e.target.closest && e.target.closest('.fx-card');
+      if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
+      el.style.setProperty('--rx', '0deg');
+      el.style.setProperty('--ry', '0deg');
+    });
+  })();
+</script>
+
+<style is:global>
+  .fx-card {
+    position: relative;
+  }
+  .fx-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    background: radial-gradient(
+      380px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--accent-2) 14%, transparent),
+      transparent 65%
+    );
+  }
+  .fx-card:hover::after {
+    opacity: 1;
+  }
+  /* sélecteur volontairement plus fort que le "translateY" de chaque carte */
+  :root .fx-tilt.fx-tilt:hover {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
+      translateY(-3px);
+  }
+  @media print {
+    .fx-card::after {
+      display: none;
+    }
+  }
+</style>

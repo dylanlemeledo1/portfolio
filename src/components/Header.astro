@@ -3,6 +3,7 @@ import { SITE } from '../data/site';
 import { useTranslations, homeUrl, alternateUrl, pageUrl } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
 import Icon from './Icon.astro';
+import PaletteSwitcher from './PaletteSwitcher.astro';
 
 interface Props {
   lang: Lang;
@@ -46,6 +47,8 @@ const navLinks = [
         <Icon name="globe" />
         <span aria-hidden="true">{lang === 'fr' ? 'EN' : 'FR'}</span>
       </a>
+
+      <PaletteSwitcher lang={lang} />
 
       <button
         type="button"

@@ -1,0 +1,173 @@
+---
+// Sélecteur de palette de couleurs (bouton dans le header).
+// Choix mémorisé dans le navigateur ; appliqué via <html data-palette="...">.
+// Les couleurs elles-mêmes sont dans src/styles/palettes.css.
+import { useTranslations } from '../i18n/utils';
+import type { Lang } from '../i18n/ui';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+// Les 3 pastilles montrent le dégradé de chaque palette (clair).
+const options = [
+  { id: 'aurore', label: t('palette.aurore'), dots: ['#4f46e5', '#a21caf', '#c2410c'] },
+  { id: 'neon', label: t('palette.neon'), dots: ['#22d3ee', '#e879f9', '#818cf8'] },
+  { id: 'sunset', label: t('palette.sunset'), dots: ['#c2410c', '#be185d', '#92400e'] },
+  { id: 'editorial', label: t('palette.editorial'), dots: ['#111111', '#7f1d1d', '#b91c1c'] },
+];
+---
+
+<div class="palette" data-palette-switcher>
+  <button
+    type="button"
+    class="icon-btn palette-toggle"
+    aria-label={t('palette.label')}
+    title={t('palette.label')}
+    aria-haspopup="true"
+    aria-expanded="false"
+    aria-controls="palette-menu"
+  >
+    <Icon name="palette" />
+  </button>
+
+  <div id="palette-menu" class="palette-menu" role="group" aria-label={t('palette.label')} hidden>
+    {
+      options.map((o) => (
+        <button type="button" class="palette-option" data-palette-option={o.id} aria-pressed="false">
+          <span class="palette-dots" aria-hidden="true">
+            {o.dots.map((c) => (
+              <span style={`background:${c}`} />
+            ))}
+          </span>
+          <span class="palette-name">{o.label}</span>
+          <span class="palette-check" aria-hidden="true">✓</span>
+        </button>
+      ))
+    }
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+    var wrap = document.querySelector('[data-palette-switcher]');
+    if (!wrap) return;
+    var toggle = wrap.querySelector('.palette-toggle');
+    var menu = wrap.querySelector('.palette-menu');
+    var options = wrap.querySelectorAll('[data-palette-option]');
+    var VALID = ['aurore', 'neon', 'sunset', 'editorial'];
+
+    function current() {
+      return root.getAttribute('data-palette') || 'aurore';
+    }
+    function refresh() {
+      var cur = current();
+      options.forEach(function (o) {
+        o.setAttribute('aria-pressed', String(o.getAttribute('data-palette-option') === cur));
+      });
+    }
+    function apply(id) {
+      if (VALID.indexOf(id) === -1) return;
+      if (id === 'aurore') root.removeAttribute('data-palette');
+      else root.setAttribute('data-palette', id);
+      try {
+        localStorage.setItem('palette', id);
+      } catch (e) {}
+      refresh();
+    }
+    function setOpen(open) {
+      toggle.setAttribute('aria-expanded', String(open));
+      menu.hidden = !open;
+    }
+
+    toggle.addEventListener('click', function () {
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+    options.forEach(function (o) {
+      o.addEventListener('click', function () {
+        apply(o.getAttribute('data-palette-option'));
+      });
+    });
+    document.addEventListener('click', function (e) {
+      if (!wrap.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    refresh();
+  })();
+</script>
+
+<style>
+  .palette {
+    position: relative;
+  }
+  .palette-menu {
+    position: absolute;
+    top: calc(100% + 0.6rem);
+    right: 0;
+    z-index: 120;
+    min-width: 16.5rem;
+    padding: 0.4rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-lg);
+  }
+  .palette-menu[hidden] {
+    display: none;
+  }
+  .palette-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--step--1);
+    text-align: left;
+    cursor: pointer;
+  }
+  .palette-option:hover {
+    background: var(--bg-soft);
+  }
+  .palette-dots {
+    display: inline-flex;
+  }
+  .palette-dots span {
+    width: 0.95rem;
+    height: 0.95rem;
+    border-radius: 50%;
+    border: 2px solid var(--bg-elevated);
+  }
+  .palette-dots span + span {
+    margin-left: -0.35rem;
+  }
+  .palette-name {
+    flex: 1;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .palette-check {
+    visibility: hidden;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .palette-option[aria-pressed='true'] .palette-check {
+    visibility: visible;
+  }
+  .palette-option[aria-pressed='true'] {
+    background: var(--accent-soft);
+  }
+</style>
