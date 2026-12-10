@@ -84,7 +84,7 @@ export const ui = {
     'about.formation.title': 'Formation',
     'about.formation.bts': 'BTS SIO — option SLAM',
     'about.formation.bts.detail': 'Lycée Carcouët, Nantes · en cours, promotion 2027',
-    'about.formation.iut': '1ère année IUT informatique',
+    'about.formation.iut': '1ère année BUT MMI',
     'about.formation.iut.detail': 'IUT de Laval · avant réorientation vers le BTS SIO',
     'about.atouts.title': 'Atouts',
 
@@ -291,7 +291,7 @@ export const ui = {
     'about.formation.title': 'Education',
     'about.formation.bts': 'BTS SIO — SLAM track',
     'about.formation.bts.detail': 'Lycée Carcouët, Nantes · in progress, class of 2027',
-    'about.formation.iut': '1st year, IUT Computer Science',
+    'about.formation.iut': '1st year, BUT MMI',
     'about.formation.iut.detail': 'IUT de Laval · before switching to BTS SIO',
     'about.atouts.title': 'Strengths',
 

@@ -1,0 +1,119 @@
+---
+// Section « Mon année à l'IUT » (page Parcours). Contenu : src/data/iut.ts.
+import { IUT_WORKS } from '../data/iut';
+import Icon from './Icon.astro';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+const title = fr ? "Mon année à l'IUT" : 'My year at the IUT';
+const intro = fr
+  ? "Avant le BTS SIO, j'ai suivi une année à l'IUT de Laval. Voici deux projets d'équipe réalisés là-bas."
+  : 'Before the BTS SIO, I spent a year at the IUT de Laval. Here are two team projects from that year.';
+const ext = fr ? '(ouvre un nouvel onglet)' : '(opens in a new tab)';
+---
+
+<section class="section iut-section" aria-labelledby="iut-title">
+  <div class="container">
+    <h2 id="iut-title" class="iut-title">{title}</h2>
+    <p class="iut-intro">{intro}</p>
+    <div class="iut-grid">
+      {
+        IUT_WORKS.map((w) => (
+          <article class="iut-card reveal">
+            <p class="iut-year">{w.year}</p>
+            <h3 class="iut-name">{w[lang].title}</h3>
+            <p class="iut-meta">{w[lang].meta}</p>
+            <p class="iut-text">{w[lang].text}</p>
+            {w[lang].role && <p class="iut-role">{w[lang].role}</p>}
+            <ul class="iut-links" role="list">
+              {w[lang].links
+                .filter((l) => l.url)
+                .map((l) => (
+                  <li>
+                    <a class="iut-link" href={l.url} target="_blank" rel="noopener noreferrer">
+                      {l.label}
+                      <span class="visually-hidden"> {ext}</span>
+                      <Icon name="external" />
+                    </a>
+                  </li>
+                ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .iut-title {
+    font-size: var(--step-2);
+    margin-bottom: 0.5rem;
+  }
+  .iut-intro {
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+    max-width: 42rem;
+  }
+  .iut-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1.25rem;
+  }
+  .iut-card {
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow);
+  }
+  .iut-year {
+    display: inline-block;
+    padding: 0.1rem 0.6rem;
+    border-radius: var(--radius-full);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: var(--step--1);
+  }
+  .iut-name {
+    margin-top: 0.6rem;
+    font-size: var(--step-1);
+  }
+  .iut-meta {
+    color: var(--text-faint);
+    font-size: var(--step--1);
+    margin-bottom: 0.6rem;
+  }
+  .iut-text {
+    color: var(--text-muted);
+  }
+  .iut-role {
+    margin-top: 0.6rem;
+    font-weight: 600;
+  }
+  .iut-links {
+    list-style: none;
+    margin-top: 0.75rem;
+  }
+  .iut-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .iut-link :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    fill: currentColor;
+  }
+</style>
