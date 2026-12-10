@@ -405,3 +405,105 @@
     border-radius: 0;
   }
 }
+
+/* ==========================================================================
+   ÉCHIQUIER (crème, vert, bois ; damier en décoration)
+   Contrastes texte/fond vérifiés (WCAG AA >= 4,5:1) en clair et en sombre.
+   Pour l'enlever : supprime ce bloc, l'option « chess » de PaletteSwitcher.astro,
+   la clé 'palette.chess' de ui.ts et la valeur 'chess' dans BaseLayout.astro.
+   ========================================================================== */
+@media screen {
+  :root[data-palette='chess']:not([data-theme='dark']),
+  :root[data-palette='chess']:not([data-theme='dark']) body {
+    --bg: #f3ead7;
+    --bg-soft: #e8dcc2;
+    --bg-elevated: #fbf6ea;
+    --text: #1a1208;
+    --text-muted: #4a3f2c;
+    --text-faint: #5e5340;
+    --border: #cdbf9f;
+    --border-strong: #1a1208;
+    --accent: #2e6b34;
+    --accent-hover: #1f4e25;
+    --accent-contrast: #ffffff;
+    --accent-soft: #dcebd5;
+    --accent-2: #7a4a1d;
+    --accent-3: #1a1208;
+    --gradient: linear-gradient(135deg, #2e6b34 0%, #7a4a1d 100%);
+    --shadow: 3px 3px 0 rgba(26, 18, 8, 0.8);
+    --shadow-lg: 6px 6px 0 rgba(26, 18, 8, 0.8);
+    --halo-strength: 12%;
+  }
+  :root[data-palette='chess'][data-theme='dark'],
+  :root[data-palette='chess'][data-theme='dark'] body {
+    --bg: #1b1713;
+    --bg-soft: #241f19;
+    --bg-elevated: #2d2720;
+    --text: #f1e8d6;
+    --text-muted: #c4b89f;
+    --text-faint: #a89c84;
+    --border: #4a4034;
+    --border-strong: #f1e8d6;
+    --accent: #8fc27a;
+    --accent-hover: #acd69a;
+    --accent-contrast: #14110d;
+    --accent-soft: #27361f;
+    --accent-2: #e0a868;
+    --accent-3: #f1e8d6;
+    --gradient: linear-gradient(135deg, #8fc27a 0%, #e0a868 100%);
+    --shadow: 3px 3px 0 rgba(0, 0, 0, 0.7);
+    --shadow-lg: 6px 6px 0 rgba(0, 0, 0, 0.7);
+    --halo-strength: 22%;
+  }
+
+  :root[data-palette='chess'],
+  :root[data-palette='chess'] body {
+    --radius: 2px;
+    --radius-sm: 2px;
+    --radius-full: 2px;
+    --font-serif: Georgia, 'Times New Roman', serif;
+  }
+
+  /* cartes : cadre franc façon plateau */
+  :root[data-palette='chess']
+    :is(
+      .project-card,
+      .cert-card,
+      .skill-card,
+      .competence-card,
+      .veille-card,
+      .about-card,
+      .formation-list li,
+      .marquee
+    ) {
+    border: 2px solid var(--border-strong);
+    box-shadow: var(--shadow);
+  }
+  :root[data-palette='chess'] .palette-menu {
+    border: 2px solid var(--border-strong);
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* le petit trait sous les titres devient un damier */
+  :root[data-palette='chess'] .section-title::after {
+    width: 3.5rem;
+    height: 14px;
+    border-radius: 0;
+    border: 1px solid var(--border-strong);
+    background: repeating-conic-gradient(var(--text) 0 25%, var(--bg-elevated) 0 50%) 0 0 / 14px 14px;
+  }
+
+  :root[data-palette='chess'] :is(.btn, .present-btn) {
+    border-bottom-width: 3px;
+    font-weight: 700;
+  }
+  :root[data-palette='chess'] .chip,
+  :root[data-palette='chess'] .tl-dot,
+  :root[data-palette='chess'] .tl::before {
+    border-radius: 0;
+  }
+  :root[data-palette='chess'] .cursor-ring,
+  :root[data-palette='chess'] .cursor-dot {
+    border-radius: 0;
+  }
+}

@@ -103,7 +103,7 @@ const enUrl = lang === 'en' ? hereUrl : otherUrl;
           const theme = stored ?? (prefersDark ? 'dark' : 'light');
           document.documentElement.dataset.theme = theme;
           const pal = localStorage.getItem('palette');
-          if (pal === 'neon' || pal === 'sunset' || pal === 'editorial' || pal === 'retro' || pal === 'gamer') {
+          if (pal === 'neon' || pal === 'sunset' || pal === 'editorial' || pal === 'retro' || pal === 'gamer' || pal === 'chess') {
             document.documentElement.dataset.palette = pal;
           }
           const cur = localStorage.getItem('cursor');
