@@ -22,7 +22,7 @@ const t = useTranslations(lang);
             const src = assetUrl(`images/stage/${item.file}`);
             return (
               <button type="button" class="screenshot-thumb" data-src={src} data-caption={caption}>
-                <img src={src} alt={caption} loading="lazy" decoding="async" width="1100" height="620" />
+                <img src={src} alt={`${caption} (${lang === 'fr' ? 'capture d’écran' : 'screenshot'})`} loading="lazy" decoding="async" width="1100" height="620" />
                 <span class="screenshot-caption">{caption}</span>
               </button>
             );

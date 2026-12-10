@@ -104,7 +104,7 @@ export const PROJECT_DETAILS: Record<string, { fr: Detail; en: Detail }> = {
       features: [
         'Chargement d’un morceau ou activation du micro',
         'Visuel généré en Canvas : particules, spectre radial, cœur pulsant',
-        'Réaction en temps réel aux basses, aux mediums et aux aigus',
+        'Réaction en temps réel aux basses, aux médiums et aux aigus',
         '100 % JavaScript natif, sans librairie',
       ],
       appris: [],

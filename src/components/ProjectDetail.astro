@@ -106,7 +106,7 @@ const playSrc = p.play ? assetUrl(p.play) : '';
       var f = document.createElement('iframe');
       f.src = btn.getAttribute('data-src');
       f.title = document.getElementById('pd-title').textContent;
-      f.allow = 'autoplay; fullscreen';
+      f.allow = 'autoplay; fullscreen; microphone';
       f.className = 'pd-frame';
       stage.replaceChildren(f);
       f.focus();

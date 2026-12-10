@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Auralis — Visualiseur audio réactif</title>
+<meta name="description" content="Charge un morceau ou utilise ton micro : Auralis transforme le son en visuel généré en temps réel, dans une palette ambre." />
+<style>
+  :root {
+    --bg: #0a0a0b;
+    --text: #fafafa;
+    --text-muted: #a1a1aa;
+    --accent: #fbbf24;
+    --accent-2: #c2410c;
+    --border: rgba(255, 255, 255, 0.12);
+    --radius: 14px;
+    --radius-full: 999px;
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    overflow: hidden;
+  }
+  canvas {
+    position: fixed;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.5rem;
+    pointer-events: none;
+  }
+  .overlay > * { pointer-events: auto; }
+  .overlay.hidden { display: none; }
+
+  .panel {
+    max-width: 26rem;
+  }
+  .eyebrow {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+  h1 {
+    font-size: clamp(2rem, 1.6rem + 2vw, 3rem);
+    line-height: 1.05;
+    margin: 0 0 0.75rem;
+    letter-spacing: -0.02em;
+  }
+  p.tagline {
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.5;
+    margin: 0 0 2rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: center;
+  }
+  button, .file-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.5rem;
+    border-radius: var(--radius-full);
+    border: 1.5px solid transparent;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  }
+  button:active, .file-btn:active { transform: translateY(1px); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0a0a0b;
+  }
+  .btn-primary:hover { background: #fcd34d; transform: translateY(-2px); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border-color: var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+  input[type="file"] { display: none; }
+
+  .status {
+    margin-top: 1.25rem;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    min-height: 1.2em;
+  }
+  .status.error { color: #f87171; }
+
+  /* Barre de contrôle une fois lancé */
+  .controls {
+    position: fixed;
+    left: 50%;
+    bottom: 1.5rem;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem;
+    border-radius: var(--radius-full);
+    background: rgba(24, 24, 27, 0.7);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 300ms ease;
+  }
+  .controls.visible { opacity: 1; pointer-events: auto; }
+  .controls button {
+    padding: 0.6rem 0.6rem;
+    border-radius: var(--radius-full);
+    background: transparent;
+    border: none;
+    color: var(--text);
+    width: 2.6rem;
+    height: 2.6rem;
+    justify-content: center;
+  }
+  .controls button:hover { background: rgba(255, 255, 255, 0.08); color: var(--accent); transform: none; }
+  .controls .track-name {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    padding: 0 0.5rem;
+    max-width: 11rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .visually-hidden {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    button, .file-btn, .controls { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="viz" aria-hidden="true"></canvas>
+
+<div class="overlay" id="overlay">
+  <div class="panel">
+    <span class="eyebrow">Auralis</span>
+    <h1>Le son, rendu visible</h1>
+    <p class="tagline">
+      Charge un morceau ou utilise ton micro : la forme, la couleur et le
+      mouvement réagissent en temps réel à ce que tu entends.
+    </p>
+    <div class="actions">
+      <label class="file-btn btn-primary" for="file-input">
+        Charger un morceau
+      </label>
+      <input type="file" id="file-input" accept="audio/*" />
+      <button class="btn-secondary" id="mic-btn" type="button">Utiliser le micro</button>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="controls" id="controls">
+  <button id="play-pause-btn" type="button" aria-label="Lecture / pause" title="Lecture / pause">▶</button>
+  <span class="track-name" id="track-name"></span>
+  <button id="reset-btn" type="button" aria-label="Recommencer" title="Recommencer">⟲</button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var canvas = document.getElementById('viz');
+  var ctx = canvas.getContext('2d');
+  var overlay = document.getElementById('overlay');
+  var statusEl = document.getElementById('status');
+  var controls = document.getElementById('controls');
+  var playPauseBtn = document.getElementById('play-pause-btn');
+  var resetBtn = document.getElementById('reset-btn');
+  var trackNameEl = document.getElementById('track-name');
+  var fileInput = document.getElementById('file-input');
+  var micBtn = document.getElementById('mic-btn');
+
+  var prefersReducedMotion = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var audioCtx = null;
+  var analyser = null;
+  var freqData = null;
+  var sourceNode = null;
+  var audioEl = null;
+  var micStream = null;
+  var mode = null; // 'file' | 'mic'
+  var rafId = null;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  var W = 0, H = 0;
+  var smoothBass = 0, smoothMid = 0, smoothTreble = 0;
+  var particles = [];
+
+  function resize() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Fond initial (avant tout son) : légère respiration ambre, très discrète
+  function idleFrame(t) {
+    ctx.fillStyle = 'rgba(10,10,11,1)';
+    ctx.fillRect(0, 0, W, H);
+    var cx = W / 2, cy = H / 2;
+    var r = Math.min(W, H) * 0.18 + Math.sin(t / 900) * 6;
+    var grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    grad.addColorStop(0, 'rgba(251,191,36,0.25)');
+    grad.addColorStop(1, 'rgba(251,191,36,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    if (!mode) {
+      idleRafId = requestAnimationFrame(idleFrame);
+    }
+  }
+  var idleRafId = requestAnimationFrame(idleFrame);
+
+  function setStatus(msg, isError) {
+    statusEl.textContent = msg || '';
+    statusEl.classList.toggle('error', !!isError);
+  }
+
+  function ensureAudioCtx() {
+    if (!audioCtx) {
+      var Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) {
+        setStatus("Ton navigateur ne supporte pas l'API Web Audio.", true);
+        return null;
+      }
+      audioCtx = new Ctor();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 512;
+      analyser.smoothingTimeConstant = 0.8;
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    return audioCtx;
+  }
+
+  function startVisual() {
+    cancelAnimationFrame(idleRafId);
+    overlay.classList.add('hidden');
+    controls.classList.add('visible');
+    particles = [];
+    for (var i = 0; i < 60; i++) {
+      particles.push({
+        angle: Math.random() * Math.PI * 2,
+        dist: 0.3 + Math.random() * 0.65,
+        speed: (0.05 + Math.random() * 0.1) * (Math.random() < 0.5 ? 1 : -1),
+        size: 1 + Math.random() * 2,
+        offset: Math.random() * 1000
+      });
+    }
+    loop(0);
+  }
+
+  function bandEnergy(from, to) {
+    var sum = 0, n = 0;
+    for (var i = from; i < to && i < freqData.length; i++) {
+      sum += freqData[i];
+      n++;
+    }
+    return n ? (sum / n) / 255 : 0;
+  }
+
+  function loop(t) {
+    rafId = requestAnimationFrame(loop);
+    if (!analyser) return;
+    analyser.getByteFrequencyData(freqData);
+
+    var bass = bandEnergy(0, 10);
+    var mid = bandEnergy(10, 60);
+    var treble = bandEnergy(60, 140);
+
+    var smoothing = 0.18;
+    smoothBass += (bass - smoothBass) * smoothing;
+    smoothMid += (mid - smoothMid) * smoothing;
+    smoothTreble += (treble - smoothTreble) * smoothing;
+
+    render(t, smoothBass, smoothMid, smoothTreble);
+  }
+
+  function render(t, bass, mid, treble) {
+    var cx = W / 2, cy = H / 2;
+    var minDim = Math.min(W, H);
+
+    // Traînée : on ne nettoie pas complètement, on assombrit légèrement
+    ctx.fillStyle = 'rgba(10,10,11,' + (prefersReducedMotion ? 0.35 : 0.16) + ')';
+    ctx.fillRect(0, 0, W, H);
+
+    // Particules ambiantes
+    ctx.save();
+    for (var p = 0; p < particles.length; p++) {
+      var pt = particles[p];
+      pt.angle += pt.speed * 0.01 * (1 + treble);
+      var d = pt.dist * minDim * 0.5;
+      var x = cx + Math.cos(pt.angle) * d;
+      var y = cy + Math.sin(pt.angle) * d;
+      var alpha = 0.15 + treble * 0.5;
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(253, 211, 77,' + alpha.toFixed(3) + ')';
+      ctx.arc(x, y, pt.size + treble * 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Barres radiales (spectre)
+    var bars = 64;
+    var baseR = minDim * 0.16 + bass * minDim * 0.05;
+    var maxLen = minDim * 0.32;
+    ctx.save();
+    ctx.translate(cx, cy);
+    for (var i = 0; i < bars; i++) {
+      var binIndex = Math.floor((i / bars) * 140) + 4;
+      var v = (freqData[binIndex] || 0) / 255;
+      var len = 6 + v * maxLen;
+      var angle = (i / bars) * Math.PI * 2 + t * 0.00006;
+      var x1 = Math.cos(angle) * baseR;
+      var y1 = Math.sin(angle) * baseR;
+      var x2 = Math.cos(angle) * (baseR + len);
+      var y2 = Math.sin(angle) * (baseR + len);
+
+      var grad = ctx.createLinearGradient(x1, y1, x2, y2);
+      grad.addColorStop(0, 'rgba(194,65,12,0.9)');
+      grad.addColorStop(1, 'rgba(251,191,36,0.95)');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = Math.max(1.5, (Math.PI * 2 * baseR / bars) * 0.55);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Cœur central
+    var coreR = minDim * (0.09 + bass * 0.05);
+    var coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR * 2.2);
+    coreGrad.addColorStop(0, 'rgba(255,237,213,0.95)');
+    coreGrad.addColorStop(0.35, 'rgba(251,191,36,' + (0.55 + bass * 0.35).toFixed(3) + ')');
+    coreGrad.addColorStop(1, 'rgba(194,65,12,0)');
+    ctx.fillStyle = coreGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, coreR * 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.fillStyle = 'rgba(255,247,237,0.95)';
+    ctx.arc(cx, cy, coreR * 0.55, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function stopCurrentSource() {
+    if (sourceNode) {
+      try { sourceNode.disconnect(); } catch (e) {}
+      sourceNode = null;
+    }
+    if (audioEl) {
+      audioEl.pause();
+      audioEl.src = '';
+      audioEl = null;
+    }
+    if (micStream) {
+      micStream.getTracks().forEach(function (tr) { tr.stop(); });
+      micStream = null;
+    }
+  }
+
+  // --- Fichier audio ---
+  fileInput.addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var ctxOk = ensureAudioCtx();
+    if (!ctxOk) return;
+
+    stopCurrentSource();
+    setStatus('Chargement…');
+
+    var url = URL.createObjectURL(file);
+    audioEl = new Audio(url);
+    audioEl.crossOrigin = 'anonymous';
+    audioEl.loop = true;
+
+    audioEl.addEventListener('canplay', function () {
+      try {
+        sourceNode = audioCtx.createMediaElementSource(audioEl);
+        sourceNode.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        audioEl.play();
+        mode = 'file';
+        trackNameEl.textContent = file.name;
+        playPauseBtn.textContent = '⏸';
+        setStatus('');
+        startVisual();
+      } catch (err) {
+        setStatus("Impossible de lire ce fichier audio.", true);
+      }
+    });
+    audioEl.addEventListener('error', function () {
+      setStatus("Ce fichier ne peut pas être lu par le navigateur.", true);
+    });
+  });
+
+  // --- Microphone ---
+  micBtn.addEventListener('click', function () {
+    var ctxOk = ensureAudioCtx();
+    if (!ctxOk) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setStatus("Ton navigateur ne supporte pas l'accès au micro.", true);
+      return;
+    }
+    setStatus('Demande d’accès au micro…');
+    navigator.mediaDevices.getUserMedia({ audio: true, video: false })
+      .then(function (stream) {
+        stopCurrentSource();
+        micStream = stream;
+        sourceNode = audioCtx.createMediaStreamSource(stream);
+        // Pas de connexion à la sortie : on évite le larsen (retour micro -> haut-parleurs)
+        sourceNode.connect(analyser);
+        mode = 'mic';
+        trackNameEl.textContent = 'Micro en direct';
+        playPauseBtn.textContent = '⏸';
+        setStatus('');
+        startVisual();
+      })
+      .catch(function () {
+        setStatus("Accès au micro refusé ou indisponible.", true);
+      });
+  });
+
+  // --- Contrôles ---
+  playPauseBtn.addEventListener('click', function () {
+    if (mode === 'file' && audioEl) {
+      if (audioEl.paused) {
+        audioEl.play();
+        playPauseBtn.textContent = '⏸';
+      } else {
+        audioEl.pause();
+        playPauseBtn.textContent = '▶';
+      }
+    }
+  });
+
+  resetBtn.addEventListener('click', function () {
+    cancelAnimationFrame(rafId);
+    stopCurrentSource();
+    mode = null;
+    fileInput.value = '';
+    overlay.classList.remove('hidden');
+    controls.classList.remove('visible');
+    setStatus('');
+    idleRafId = requestAnimationFrame(idleFrame);
+  });
+})();
+</script>
+
+</body>
+</html>

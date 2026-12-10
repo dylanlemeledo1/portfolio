@@ -82,9 +82,9 @@ export const PROJECTS = [
     fr: {
       description:
         'Jeu de tir spatial (shooter) en JavaScript et Canvas HTML5 purs, sans ' +
-        "framework ni dependance. Vagues d'ennemis avec boss, 4 niveaux d'arme, " +
-        'power-ups, sons generes en direct via Web Audio, meilleur score ' +
-        'sauvegarde en local. Jouable au clavier comme au tactile sur mobile.',
+        "framework ni dépendance. Vagues d'ennemis avec boss, 4 niveaux d'arme, " +
+        'power-ups, sons générés en direct via Web Audio, meilleur score ' +
+        'sauvegardé en local. Jouable au clavier comme au tactile sur mobile.',
     },
     en: {
       description:
@@ -104,8 +104,8 @@ export const PROJECTS = [
     title: 'Nova Studio',
     fr: {
       description:
-        "Site vitrine immersif pour un studio creatif fictif : mise en scene " +
-        "avec une scene 3D interactive (Three.js / React Three Fiber), " +
+        "Site vitrine immersif pour un studio créatif fictif : mise en scène " +
+        "avec une scène 3D interactive (Three.js / React Three Fiber), " +
         "animations au scroll et micro-interactions (Framer Motion). " +
         "Un terrain d'exploration pour le front-end moderne.",
     },
@@ -173,7 +173,7 @@ export const PROJECTS = [
       description:
         "Visualiseur audio réactif : on charge un morceau ou on active le " +
         "micro, et un visuel généré en Canvas (particules, spectre radial, " +
-        "cœur pulsant) réagit en temps réel aux basses, mediums et aigus. " +
+        "cœur pulsant) réagit en temps réel aux basses, médiums et aigus. " +
         "100% JavaScript natif, sans librairie.",
     },
     en: {
@@ -185,8 +185,8 @@ export const PROJECTS = [
     },
     tech: ['JavaScript', 'Web Audio API', 'Canvas API'],
     repo: '',
-    demo: 'https://claude.ai/artifact/BbUxHog4wB17nvVg3Wpp2j',
-    play: '',
+    demo: '',
+    play: 'games/auralis/index.html',
     featured: true,
   },
   {
