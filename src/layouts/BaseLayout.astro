@@ -10,6 +10,7 @@ import Footer from '../components/Footer.astro';
 import CursorHalo from '../components/CursorHalo.astro';
 import CardFx from '../components/CardFx.astro';
 import ReadingProgress from '../components/ReadingProgress.astro';
+import MusicPlayer from '../components/MusicPlayer.astro';
 
 interface Props {
   lang: Lang;
@@ -101,7 +102,7 @@ const enUrl = lang === 'en' ? hereUrl : otherUrl;
           const theme = stored ?? (prefersDark ? 'dark' : 'light');
           document.documentElement.dataset.theme = theme;
           const pal = localStorage.getItem('palette');
-          if (pal === 'neon' || pal === 'sunset' || pal === 'editorial') {
+          if (pal === 'neon' || pal === 'sunset' || pal === 'editorial' || pal === 'retro') {
             document.documentElement.dataset.palette = pal;
           }
         } catch (e) {
@@ -124,6 +125,7 @@ const enUrl = lang === 'en' ? hereUrl : otherUrl;
     <Footer lang={lang} />
     <CursorHalo />
     <CardFx />
+    <MusicPlayer lang={lang} />
 
     <!-- Bascule du theme : met a jour data-theme, persiste, ajuste theme-color -->
     <script is:inline>

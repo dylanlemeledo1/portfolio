@@ -1,0 +1,77 @@
+---
+// Section « Moi en dehors du code » (page Parcours). Textes dans src/data/perso.ts.
+import { PERSO } from '../data/perso';
+import { pageUrl } from '../i18n/utils';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const title = lang === 'fr' ? 'Moi en dehors du code' : 'Me outside of code';
+---
+
+<section class="section perso-section" aria-labelledby="perso-title">
+  <div class="container">
+    <h2 id="perso-title" class="perso-title">{title}</h2>
+    <div class="perso-grid">
+      {
+        PERSO.map((c) => (
+          <article class="perso-card reveal">
+            <p class="perso-emoji" aria-hidden="true">
+              {c.emoji}
+            </p>
+            <h3 class="perso-name">{c[lang].title}</h3>
+            <p class="perso-text">{c[lang].text}</p>
+            {c.link && c[lang].linkText && (
+              <a class="perso-link" href={pageUrl(lang, c.link)}>
+                {c[lang].linkText}
+              </a>
+            )}
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .perso-title {
+    font-size: var(--step-2);
+    margin-bottom: 1.5rem;
+  }
+  .perso-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 1.25rem;
+  }
+  .perso-card {
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow);
+  }
+  .perso-emoji {
+    font-size: 2rem;
+    line-height: 1;
+    margin-bottom: 0.75rem;
+  }
+  .perso-name {
+    font-size: var(--step-1);
+    margin-bottom: 0.4rem;
+  }
+  .perso-text {
+    color: var(--text-muted);
+  }
+  .perso-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    margin-top: 0.5rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>

@@ -146,3 +146,151 @@
     --halo-strength: 14%;
   }
 }
+
+/* ==========================================================================
+   VIEUX BUREAU (style rétro « fenêtres »)
+   Une palette un peu à part : en plus des couleurs, elle change la forme des
+   éléments (angles droits, boutons et cartes en relief, titres en barre de
+   fenêtre). Style simplement inspiré : aucun logo ni fond d'écran d'une marque.
+   Pour l'enlever : supprime ce bloc, l'option « retro » de PaletteSwitcher.astro
+   et la ligne 'retro' dans BaseLayout.astro.
+   ========================================================================== */
+@media screen {
+  :root[data-palette='retro']:not([data-theme='dark']),
+  :root[data-palette='retro']:not([data-theme='dark']) body {
+    --bg: #d4d0c8;
+    --bg-soft: #e4e1d8;
+    --bg-elevated: #f1efe6;
+    --text: #101010;
+    --text-muted: #3a3a3a;
+    --text-faint: #4d4d4d;
+    --border: #808080;
+    --border-strong: #404040;
+    --accent: #0a246a;
+    --accent-hover: #1c3f94;
+    --accent-contrast: #ffffff;
+    --accent-soft: #c9d3ee;
+    --accent-2: #0b4f9c;
+    --accent-3: #00574b;
+    --gradient: linear-gradient(90deg, #0a246a, #0b4f9c);
+    --shadow: 2px 2px 0 #404040;
+    --shadow-lg: 4px 4px 0 #404040;
+    --halo-strength: 0%;
+    --rt-hi: #ffffff;
+    --rt-lo: #404040;
+    --rt-bar: linear-gradient(90deg, #0a246a, #2a5db0);
+  }
+  :root[data-palette='retro'][data-theme='dark'],
+  :root[data-palette='retro'][data-theme='dark'] body {
+    --bg: #0c1b2e;
+    --bg-soft: #102338;
+    --bg-elevated: #163050;
+    --text: #f2f6ff;
+    --text-muted: #b8c7e0;
+    --text-faint: #9db2d3;
+    --border: #3b5578;
+    --border-strong: #6c8ab5;
+    --accent: #7fb2ff;
+    --accent-hover: #a8cbff;
+    --accent-contrast: #06101f;
+    --accent-soft: #1a3a66;
+    --accent-2: #9ad1ff;
+    --accent-3: #7ee0c8;
+    --gradient: linear-gradient(90deg, #7fb2ff, #9ad1ff);
+    --shadow: 2px 2px 0 #000000;
+    --shadow-lg: 4px 4px 0 #000000;
+    --halo-strength: 0%;
+    --rt-hi: #5d7aa5;
+    --rt-lo: #050b14;
+    --rt-bar: linear-gradient(90deg, #1d4ed8, #3b6fd8);
+  }
+
+  /* --- la forme : angles droits, police « bureau » --- */
+  :root[data-palette='retro'],
+  :root[data-palette='retro'] body {
+    --radius: 0px;
+    --radius-sm: 0px;
+    --radius-full: 0px;
+    --font-sans: Tahoma, Verdana, 'Segoe UI', Arial, sans-serif;
+  }
+  :root[data-palette='retro'] body::after {
+    display: none;
+  }
+
+  /* --- cartes et panneaux : relief « enfoncé / en relief » --- */
+  :root[data-palette='retro']
+    :is(
+      .project-card,
+      .cert-card,
+      .skill-card,
+      .competence-card,
+      .veille-card,
+      .about-card,
+      .palette-menu,
+      .marquee,
+      .site-header
+    ) {
+    border: 2px solid;
+    border-color: var(--rt-hi) var(--rt-lo) var(--rt-lo) var(--rt-hi);
+    box-shadow: 2px 2px 0 var(--rt-lo);
+    backdrop-filter: none;
+  }
+  :root[data-palette='retro'] .site-header {
+    box-shadow: 0 2px 0 var(--rt-lo);
+  }
+
+  /* --- boutons --- */
+  :root[data-palette='retro'] :is(.btn, .icon-btn, .present-btn) {
+    border: 2px solid;
+    border-color: var(--rt-hi) var(--rt-lo) var(--rt-lo) var(--rt-hi);
+    box-shadow: 1px 1px 0 var(--rt-lo);
+  }
+  :root[data-palette='retro'] :is(.btn, .icon-btn, .present-btn):active {
+    border-color: var(--rt-lo) var(--rt-hi) var(--rt-hi) var(--rt-lo);
+    box-shadow: none;
+    transform: translate(1px, 1px);
+  }
+  :root[data-palette='retro'] .btn-secondary,
+  :root[data-palette='retro'] .icon-btn {
+    background: var(--bg-elevated);
+  }
+
+  /* --- titres de section : barre de titre de fenêtre --- */
+  :root[data-palette='retro'] .section-title {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0.3rem 0.9rem;
+    background: var(--rt-bar);
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+    letter-spacing: 0;
+  }
+  :root[data-palette='retro'] .section-title::after {
+    display: none;
+  }
+
+  /* --- effets modernes coupés : projecteur, inclinaison, halo rond --- */
+  :root[data-palette='retro'] .fx-card::after {
+    display: none;
+  }
+  :root[data-palette='retro'] .fx-tilt.fx-tilt:hover {
+    transform: translate(-1px, -1px);
+  }
+  :root[data-palette='retro'] .cursor-ring,
+  :root[data-palette='retro'] .cursor-dot {
+    border-radius: 0;
+  }
+  :root[data-palette='retro'] .hero-scene {
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+  :root[data-palette='retro'] .chip,
+  :root[data-palette='retro'] .formation-list li,
+  :root[data-palette='retro'] .tl-dot {
+    border-radius: 0;
+  }
+  :root[data-palette='retro'] .tl::before {
+    border-radius: 0;
+  }
+}
