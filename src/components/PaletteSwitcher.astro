@@ -19,6 +19,14 @@ const options = [
   { id: 'sunset', label: t('palette.sunset'), dots: ['#c2410c', '#be185d', '#92400e'] },
   { id: 'editorial', label: t('palette.editorial'), dots: ['#111111', '#7f1d1d', '#b91c1c'] },
   { id: 'retro', label: t('palette.retro'), dots: ['#0a246a', '#d4d0c8', '#0b4f9c'] },
+  { id: 'gamer', label: t('palette.gamer'), dots: ['#ff3b5c', '#0b0b10', '#00e5ff'] },
+];
+const cursors = [
+  { id: 'circle', label: t('cursor.circle'), icon: '◯' },
+  { id: 'cross', label: t('cursor.cross'), icon: '✛' },
+  { id: 'star', label: t('cursor.star'), icon: '★' },
+  { id: 'diamond', label: t('cursor.diamond'), icon: '◆' },
+  { id: 'off', label: t('cursor.off'), icon: '∅' },
 ];
 ---
 
@@ -49,6 +57,18 @@ const options = [
         </button>
       ))
     }
+    <div class="cursor-group" role="group" aria-label={t('cursor.label')}>
+      <p class="cursor-title" aria-hidden="true">{t('cursor.label')}</p>
+      <div class="cursor-row">
+        {
+          cursors.map((c) => (
+            <button type="button" class="cursor-option" data-cursor-option={c.id} aria-pressed="false" aria-label={c.label} title={c.label}>
+              <span aria-hidden="true">{c.icon}</span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
   </div>
 </div>
 
@@ -60,7 +80,7 @@ const options = [
     var toggle = wrap.querySelector('.palette-toggle');
     var menu = wrap.querySelector('.palette-menu');
     var options = wrap.querySelectorAll('[data-palette-option]');
-    var VALID = ['aurore', 'neon', 'sunset', 'editorial', 'retro'];
+    var VALID = ['aurore', 'neon', 'sunset', 'editorial', 'retro', 'gamer'];
 
     function current() {
       return root.getAttribute('data-palette') || 'aurore';
@@ -71,12 +91,35 @@ const options = [
         o.setAttribute('aria-pressed', String(o.getAttribute('data-palette-option') === cur));
       });
     }
+    var copts = wrap.querySelectorAll('[data-cursor-option]');
+    function curCursor() {
+      return root.getAttribute('data-cursor') || 'circle';
+    }
+    function refreshCursor() {
+      var c = curCursor();
+      copts.forEach(function (o) {
+        o.setAttribute('aria-pressed', String(o.getAttribute('data-cursor-option') === c));
+      });
+    }
+    copts.forEach(function (o) {
+      o.addEventListener('click', function () {
+        var id = o.getAttribute('data-cursor-option');
+        if (id === 'circle') root.removeAttribute('data-cursor');
+        else root.setAttribute('data-cursor', id);
+        try {
+          localStorage.setItem('cursor', id);
+        } catch (e) {}
+        refreshCursor();
+      });
+    });
     function apply(id) {
       if (VALID.indexOf(id) === -1) return;
       if (id === 'aurore') root.removeAttribute('data-palette');
       else root.setAttribute('data-palette', id);
       try {
         localStorage.setItem('palette', id);
+        // choisir « Vieux bureau » à la main ne relance pas l'écran de démarrage
+        sessionStorage.setItem('boot', '1');
       } catch (e) {}
       refresh();
     }
@@ -103,6 +146,7 @@ const options = [
       }
     });
     refresh();
+    refreshCursor();
   })();
 </script>
 
@@ -170,5 +214,38 @@ const options = [
   }
   .palette-option[aria-pressed='true'] {
     background: var(--accent-soft);
+  }
+  .cursor-group {
+    margin-top: 0.4rem;
+    padding: 0.6rem 0.75rem 0.4rem;
+    border-top: 1px solid var(--border);
+  }
+  .cursor-title {
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 0.4rem;
+  }
+  .cursor-row {
+    display: flex;
+    gap: 0.35rem;
+  }
+  .cursor-option {
+    flex: 1;
+    min-height: 2.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text);
+    font-size: 1.1rem;
+    cursor: pointer;
+  }
+  .cursor-option:hover {
+    background: var(--bg-soft);
+  }
+  .cursor-option[aria-pressed='true'] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
   }
 </style>

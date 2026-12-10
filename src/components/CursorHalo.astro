@@ -149,6 +149,60 @@
   html.halo-calm .cursor-dot {
     transition: none;
   }
+  /* ---------- Formes au choix (menu palette) ---------- */
+  /* viseur : deux traits en croix */
+  html[data-cursor='cross'] .cursor-ring {
+    border: none;
+    border-radius: 0;
+    background:
+      linear-gradient(var(--accent), var(--accent)) center / 2px 100% no-repeat,
+      linear-gradient(var(--accent), var(--accent)) center / 100% 2px no-repeat;
+  }
+  html[data-cursor='cross'].halo-link .cursor-ring {
+    background-color: transparent;
+  }
+  /* étoile : forme pleine découpée */
+  html[data-cursor='star'] .cursor-ring {
+    border: none;
+    border-radius: 0;
+    width: 30px;
+    height: 30px;
+    background: var(--accent);
+    clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  }
+  html[data-cursor='star'].halo-link .cursor-ring {
+    width: 42px;
+    height: 42px;
+    background-color: var(--accent);
+  }
+  html[data-cursor='star'].halo-down .cursor-ring {
+    width: 22px;
+    height: 22px;
+  }
+  /* losange : carré tourné (la propriété `rotate` n'écrase pas le transform du JS) */
+  html[data-cursor='diamond'] .cursor-ring {
+    border-radius: 0;
+    rotate: 45deg;
+    width: 28px;
+    height: 28px;
+  }
+  html[data-cursor='diamond'] .cursor-dot {
+    border-radius: 0;
+    rotate: 45deg;
+  }
+  html[data-cursor='diamond'].halo-link .cursor-ring {
+    width: 42px;
+    height: 42px;
+  }
+  html[data-cursor='diamond'].halo-down .cursor-ring {
+    width: 22px;
+    height: 22px;
+  }
+  /* aucun halo : seul le vrai curseur reste */
+  html[data-cursor='off'] .cursor-ring,
+  html[data-cursor='off'] .cursor-dot {
+    display: none;
+  }
   @media (hover: none), (pointer: coarse) {
     .cursor-ring,
     .cursor-dot {

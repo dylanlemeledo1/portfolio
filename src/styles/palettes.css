@@ -294,3 +294,114 @@
     border-radius: 0;
   }
 }
+
+/* ==========================================================================
+   GAMER (noir / rouge / néon, formes anguleuses)
+   Style simplement inspiré de l'univers « gaming » : aucun logo ni marque.
+   Les couleurs texte/fond ont été vérifiées (WCAG AA >= 4,5:1).
+   Pour l'enlever : supprime ce bloc, l'option « gamer » de PaletteSwitcher.astro,
+   la clé 'palette.gamer' de ui.ts et la valeur 'gamer' dans BaseLayout.astro.
+   ========================================================================== */
+@media screen {
+  :root[data-palette='gamer']:not([data-theme='dark']),
+  :root[data-palette='gamer']:not([data-theme='dark']) body {
+    --bg: #f4f4f6;
+    --bg-soft: #e9e9ee;
+    --bg-elevated: #ffffff;
+    --text: #0b0b10;
+    --text-muted: #464652;
+    --text-faint: #5a5a68;
+    --border: #cfcfd8;
+    --border-strong: #0b0b10;
+    --accent: #c4122f;
+    --accent-hover: #9f0e26;
+    --accent-contrast: #ffffff;
+    --accent-soft: #fde3e8;
+    --accent-2: #006b80;
+    --accent-3: #8a6a00;
+    --gradient: linear-gradient(135deg, #c4122f 0%, #006b80 100%);
+    --shadow: 3px 3px 0 rgba(11, 11, 16, 0.85);
+    --shadow-lg: 6px 6px 0 rgba(11, 11, 16, 0.85);
+    --halo-strength: 14%;
+  }
+  :root[data-palette='gamer'][data-theme='dark'],
+  :root[data-palette='gamer'][data-theme='dark'] body {
+    --bg: #0b0b10;
+    --bg-soft: #12121a;
+    --bg-elevated: #181822;
+    --text: #f5f5fa;
+    --text-muted: #b4b4c4;
+    --text-faint: #9696a8;
+    --border: #2a2a38;
+    --border-strong: #ff3b5c;
+    --accent: #ff3b5c;
+    --accent-hover: #ff6b84;
+    --accent-contrast: #0b0b10;
+    --accent-soft: #2a0e16;
+    --accent-2: #00e5ff;
+    --accent-3: #ffd400;
+    --gradient: linear-gradient(135deg, #ff3b5c 0%, #00e5ff 100%);
+    --shadow: 3px 3px 0 rgba(255, 59, 92, 0.55);
+    --shadow-lg: 6px 6px 0 rgba(255, 59, 92, 0.55);
+    --halo-strength: 40%;
+  }
+
+  /* --- la forme : angles vifs, police plus « technique » --- */
+  :root[data-palette='gamer'],
+  :root[data-palette='gamer'] body {
+    --radius: 2px;
+    --radius-sm: 2px;
+    --radius-full: 2px;
+  }
+
+  /* --- cartes : liseré d'accent à gauche, ombre dure --- */
+  :root[data-palette='gamer']
+    :is(
+      .project-card,
+      .cert-card,
+      .skill-card,
+      .competence-card,
+      .veille-card,
+      .about-card,
+      .formation-list li,
+      .marquee
+    ) {
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    box-shadow: var(--shadow);
+  }
+  :root[data-palette='gamer'] .palette-menu {
+    border: 2px solid var(--accent);
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* --- boutons --- */
+  :root[data-palette='gamer'] :is(.btn, .present-btn) {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+    border-bottom-width: 3px;
+  }
+
+  /* --- titres de section : majuscules + barre d'accent --- */
+  :root[data-palette='gamer'] .section-title {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding-left: 0.9rem;
+    border-left: 6px solid var(--accent);
+  }
+  :root[data-palette='gamer'] .section-title::after {
+    border-radius: 0;
+  }
+
+  /* --- éléments décoratifs : angles vifs --- */
+  :root[data-palette='gamer'] .chip,
+  :root[data-palette='gamer'] .tl-dot,
+  :root[data-palette='gamer'] .tl::before {
+    border-radius: 0;
+  }
+  :root[data-palette='gamer'] .cursor-ring,
+  :root[data-palette='gamer'] .cursor-dot {
+    border-radius: 0;
+  }
+}

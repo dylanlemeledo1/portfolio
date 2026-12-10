@@ -1,0 +1,283 @@
+---
+// « Carte de joueur » : présentation de Dylan sous forme de carte à collectionner
+// (design original). Tout est factuel : les stats sont des comptages calculés
+// à partir des données du site, les « attaques » sont des compétences réelles.
+// Pour l'enlever : supprime <PlayerCard /> dans src/pages/parcours.astro et
+// src/pages/en/parcours.astro.
+import { SITE, PROJECTS, SKILLS } from '../data/site';
+import { CERTIFICATIONS } from '../data/certifications';
+import { assetUrl } from '../i18n/utils';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+
+const games = PROJECTS.filter((p) => p.play).length;
+const languages = SKILLS[0].items.length;
+
+const stats = [
+  { n: PROJECTS.length, label: fr ? 'Projets' : 'Projects' },
+  { n: CERTIFICATIONS.length, label: fr ? 'Certifs' : 'Certs' },
+  { n: games, label: fr ? 'Jeux jouables' : 'Playable games' },
+  { n: languages, label: fr ? 'Langages' : 'Languages' },
+];
+
+// Attaques = compétences réelles de Dylan (voir SKILLS dans site.ts)
+const attacks = [
+  {
+    name: 'JavaScript',
+    text: fr ? 'Jeux et interfaces interactives' : 'Games and interactive interfaces',
+  },
+  {
+    name: 'PHP + SQL',
+    text: fr ? 'Sites dynamiques et bases de données' : 'Dynamic sites and databases',
+  },
+  {
+    name: 'API REST',
+    text: fr ? 'Connecter et sécuriser des services' : 'Connect and secure services',
+  },
+];
+
+const title = fr ? 'Ma carte de joueur' : 'My player card';
+const hint = fr ? 'Survole ou touche la carte pour l’incliner.' : 'Hover or touch the card to tilt it.';
+---
+
+<section class="section pc-section" aria-labelledby="pc-title">
+  <div class="container pc-wrap">
+    <div class="pc-intro">
+      <h2 id="pc-title" class="pc-heading">{title}</h2>
+      <p class="pc-hint">{hint}</p>
+    </div>
+
+    <article class="pc" data-player-card aria-label={fr ? 'Carte de joueur de Dylan' : 'Dylan’s player card'}>
+      <div class="pc-shine" aria-hidden="true"></div>
+      <header class="pc-top">
+        <p class="pc-level">{fr ? 'Niveau : BTS SIO 2e année' : 'Level: BTS SIO year 2'}</p>
+        <p class="pc-class">SLAM</p>
+      </header>
+      <div class="pc-photo">
+        {
+          SITE.photoUrl ? (
+            <img src={assetUrl(SITE.photoUrl)} alt={fr ? 'Photo de Dylan Le Mélédo' : 'Photo of Dylan Le Mélédo'} width="180" height="180" loading="lazy" />
+          ) : (
+            <span class="pc-initials" aria-hidden="true">DL</span>
+          )
+        }
+      </div>
+      <h3 class="pc-name">{SITE.name}</h3>
+      <p class="pc-role">{fr ? 'Développeur · Lycée Carcouët, Nantes' : 'Developer · Lycée Carcouët, Nantes'}</p>
+
+      <ul class="pc-attacks" role="list">
+        {
+          attacks.map((a) => (
+            <li>
+              <span class="pc-atk-name">{a.name}</span>
+              <span class="pc-atk-text">{a.text}</span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <dl class="pc-stats">
+        {
+          stats.map((s) => (
+            <div>
+              <dt>{s.label}</dt>
+              <dd>{s.n}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </article>
+  </div>
+</section>
+
+<script>
+  const card = document.querySelector<HTMLElement>('[data-player-card]');
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (card && !calm) {
+    const MAX = 12; // degrés
+    const reset = () => {
+      card.style.setProperty('--rx', '0deg');
+      card.style.setProperty('--ry', '0deg');
+      card.style.setProperty('--sx', '50%');
+      card.style.setProperty('--sy', '30%');
+      card.classList.remove('pc-live');
+    };
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      card.style.setProperty('--ry', `${((px - 0.5) * 2 * MAX).toFixed(2)}deg`);
+      card.style.setProperty('--rx', `${((0.5 - py) * 2 * MAX).toFixed(2)}deg`);
+      card.style.setProperty('--sx', `${(px * 100).toFixed(1)}%`);
+      card.style.setProperty('--sy', `${(py * 100).toFixed(1)}%`);
+      card.classList.add('pc-live');
+    });
+    card.addEventListener('pointerleave', reset);
+    card.addEventListener('pointercancel', reset);
+  }
+</script>
+
+<style>
+  .pc-wrap {
+    display: grid;
+    gap: 2rem;
+    justify-items: center;
+  }
+  .pc-intro {
+    text-align: center;
+  }
+  .pc-heading {
+    font-size: var(--step-2);
+  }
+  .pc-hint {
+    margin-top: 0.4rem;
+    color: var(--text-muted);
+    font-size: var(--step--1);
+  }
+
+  .pc {
+    --rx: 0deg;
+    --ry: 0deg;
+    --sx: 50%;
+    --sy: 30%;
+    position: relative;
+    width: min(100%, 20rem);
+    padding: 1rem 1.1rem 1.2rem;
+    border: 4px solid var(--accent);
+    border-radius: 1.1rem;
+    background:
+      linear-gradient(160deg, var(--bg-elevated) 0%, var(--accent-soft) 100%);
+    color: var(--text);
+    box-shadow: var(--shadow-lg);
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform 0.35s ease;
+    overflow: hidden;
+  }
+  .pc.pc-live {
+    transition: transform 0.05s linear;
+  }
+  /* reflet « holographique » qui suit le pointeur */
+  .pc-shine {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background:
+      radial-gradient(circle at var(--sx) var(--sy), rgba(255, 255, 255, 0.55), transparent 45%),
+      linear-gradient(115deg, transparent 30%, var(--accent-2) 48%, var(--accent-3) 52%, transparent 70%);
+    mix-blend-mode: soft-light;
+    transition: opacity 0.3s ease;
+  }
+  .pc.pc-live .pc-shine {
+    opacity: 0.55;
+  }
+
+  .pc-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.8rem;
+  }
+  .pc-level {
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  .pc-class {
+    padding: 0.15rem 0.6rem;
+    border-radius: var(--radius-full);
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-size: var(--step--1);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+  .pc-photo {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1.15;
+    border: 3px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--bg-soft);
+    overflow: hidden;
+  }
+  .pc-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .pc-initials {
+    font-size: var(--step-4);
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .pc-name {
+    margin-top: 0.8rem;
+    font-size: var(--step-1);
+    line-height: 1.2;
+  }
+  .pc-role {
+    color: var(--text-muted);
+    font-size: var(--step--1);
+  }
+
+  .pc-attacks {
+    list-style: none;
+    display: grid;
+    gap: 0.4rem;
+    margin: 0.9rem 0;
+  }
+  .pc-attacks li {
+    display: grid;
+    padding: 0.45rem 0.65rem;
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+  }
+  .pc-atk-name {
+    font-weight: 800;
+    font-size: var(--step--1);
+  }
+  .pc-atk-text {
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+  }
+
+  .pc-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.4rem;
+    text-align: center;
+    padding-top: 0.7rem;
+    border-top: 2px dashed var(--border-strong);
+  }
+  .pc-stats > div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .pc-stats dd {
+    margin: 0;
+    font-size: var(--step-1);
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1.1;
+  }
+  .pc-stats dt {
+    font-size: 0.6875rem;
+    color: var(--text-muted);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pc,
+    .pc-shine {
+      transition: none;
+    }
+  }
+</style>

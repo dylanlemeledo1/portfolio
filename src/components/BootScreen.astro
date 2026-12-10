@@ -1,0 +1,142 @@
+---
+// Écran de démarrage « vieux bureau » : s'affiche UNE fois par visite (par onglet)
+// quand la palette « Vieux bureau » est active. On peut le passer avec le bouton,
+// la touche Échap, Entrée ou Espace. Jamais affiché si « réduire les animations »
+// est activé. Pour l'enlever : supprime <BootScreen /> dans BaseLayout.astro et
+// la ligne `data-boot` du script de BaseLayout.
+import type { Lang } from '../i18n/ui';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+const lines = fr
+  ? ['Vérification de la mémoire… OK', 'Chargement des projets… OK', 'Chargement des certifications… OK', 'Démarrage du bureau…']
+  : ['Checking memory… OK', 'Loading projects… OK', 'Loading certifications… OK', 'Starting the desktop…'];
+---
+
+<div class="boot" role="dialog" aria-modal="true" aria-label={fr ? 'Démarrage du portfolio' : 'Portfolio startup'} hidden>
+  <div class="boot-box">
+    <p class="boot-title">Portfolio OS 1.0</p>
+    <ul class="boot-lines" role="list">
+      {lines.map((l) => <li>{l}</li>)}
+    </ul>
+    <div class="boot-bar" aria-hidden="true"><span></span></div>
+    <button type="button" class="boot-skip">{fr ? 'Passer (Échap)' : 'Skip (Esc)'}</button>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+    var boot = document.querySelector('.boot');
+    if (!boot || root.getAttribute('data-boot') !== '1') return;
+    boot.hidden = false;
+    var lines = boot.querySelectorAll('.boot-lines li');
+    var bar = boot.querySelector('.boot-bar span');
+    var skip = boot.querySelector('.boot-skip');
+    var done = false;
+    var prevFocus = document.activeElement;
+    var total = 2600;
+
+    function finish() {
+      if (done) return;
+      done = true;
+      root.removeAttribute('data-boot');
+      boot.hidden = true;
+      document.removeEventListener('keydown', onKey, true);
+      if (prevFocus && prevFocus.focus) {
+        try { prevFocus.focus(); } catch (e) {}
+      }
+    }
+    function onKey(e) {
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        finish();
+      } else if (e.key === 'Tab') {
+        e.preventDefault();
+        skip.focus();
+      }
+    }
+    document.addEventListener('keydown', onKey, true);
+    skip.addEventListener('click', finish);
+    skip.focus();
+
+    var start = performance.now();
+    function tick(now) {
+      if (done) return;
+      var p = Math.min(1, (now - start) / total);
+      bar.style.width = Math.round(p * 20) * 5 + '%'; // avance par blocs de 5 %
+      lines.forEach(function (li, i) {
+        li.style.visibility = p >= (i + 0.5) / (lines.length + 0.5) ? 'visible' : 'hidden';
+      });
+      if (p >= 1) setTimeout(finish, 250);
+      else requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  })();
+</script>
+
+<style is:global>
+  .boot {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+    background: #000000;
+    color: #ffffff;
+    font-family: 'Courier New', Consolas, monospace;
+  }
+  .boot[hidden] {
+    display: none;
+  }
+  .boot-box {
+    width: min(100%, 32rem);
+    padding: 1.5rem;
+    border: 2px solid #ffffff;
+    background: #0a246a;
+  }
+  .boot-title {
+    margin-bottom: 1rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .boot-lines {
+    list-style: none;
+    display: grid;
+    gap: 0.35rem;
+    min-height: 6.5rem;
+    font-size: 0.95rem;
+  }
+  .boot-lines li {
+    visibility: hidden;
+  }
+  .boot-bar {
+    height: 1.25rem;
+    margin: 1rem 0;
+    border: 2px solid #ffffff;
+    padding: 2px;
+  }
+  .boot-bar span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: repeating-linear-gradient(90deg, #7fb2ff 0 12px, transparent 12px 16px);
+  }
+  .boot-skip {
+    padding: 0.4rem 0.9rem;
+    border: 2px solid #ffffff;
+    background: #d4d0c8;
+    color: #101010;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .boot-skip:focus-visible {
+    outline: 3px solid #ffff00;
+    outline-offset: 2px;
+  }
+</style>

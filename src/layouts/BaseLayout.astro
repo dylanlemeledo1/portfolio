@@ -11,6 +11,7 @@ import CursorHalo from '../components/CursorHalo.astro';
 import CardFx from '../components/CardFx.astro';
 import ReadingProgress from '../components/ReadingProgress.astro';
 import MusicPlayer from '../components/MusicPlayer.astro';
+import BootScreen from '../components/BootScreen.astro';
 
 interface Props {
   lang: Lang;
@@ -102,8 +103,21 @@ const enUrl = lang === 'en' ? hereUrl : otherUrl;
           const theme = stored ?? (prefersDark ? 'dark' : 'light');
           document.documentElement.dataset.theme = theme;
           const pal = localStorage.getItem('palette');
-          if (pal === 'neon' || pal === 'sunset' || pal === 'editorial' || pal === 'retro') {
+          if (pal === 'neon' || pal === 'sunset' || pal === 'editorial' || pal === 'retro' || pal === 'gamer') {
             document.documentElement.dataset.palette = pal;
+          }
+          const cur = localStorage.getItem('cursor');
+          if (cur === 'cross' || cur === 'star' || cur === 'diamond' || cur === 'off') {
+            document.documentElement.dataset.cursor = cur;
+          }
+          // écran de démarrage rétro : une seule fois par onglet, jamais en « réduire les animations »
+          if (
+            pal === 'retro' &&
+            !sessionStorage.getItem('boot') &&
+            !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ) {
+            sessionStorage.setItem('boot', '1');
+            document.documentElement.dataset.boot = '1';
           }
         } catch (e) {
           document.documentElement.dataset.theme = 'light';
@@ -126,6 +140,7 @@ const enUrl = lang === 'en' ? hereUrl : otherUrl;
     <CursorHalo />
     <CardFx />
     <MusicPlayer lang={lang} />
+    <BootScreen lang={lang} />
 
     <!-- Bascule du theme : met a jour data-theme, persiste, ajuste theme-color -->
     <script is:inline>
