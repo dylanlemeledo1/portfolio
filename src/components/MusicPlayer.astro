@@ -56,11 +56,11 @@ const tracks = MUSIC_FILES.map((m) => ({ title: m.title, src: assetUrl(m.file) }
     }
     <div class="mp-row">
       <button type="button" class="mp-play" data-mp-play aria-pressed="false">{L.play}</button>
-      <label class="mp-vol">
-        <span>{L.volume}</span>
-        <input type="range" min="0" max="1" step="0.05" value="0.35" data-mp-vol />
-      </label>
     </div>
+    <label class="mp-vol">
+      <span>{L.volume}</span>
+      <input type="range" min="0" max="1" step="0.05" value="0.35" data-mp-vol />
+    </label>
     <p class="mp-note">{L.note}</p>
   </div>
 
@@ -327,7 +327,12 @@ const tracks = MUSIC_FILES.map((m) => ({ title: m.title, src: assetUrl(m.file) }
         if (playing) setPlaying(true);
       });
     }
+    function paintVol() {
+      vol.style.setProperty('--v', Math.round(parseFloat(vol.value) * 100) + '%');
+    }
+    paintVol();
     vol.addEventListener('input', function () {
+      paintVol();
       var v = parseFloat(vol.value);
       if (master) master.gain.value = v * 0.8;
       if (audio) audio.volume = v;
@@ -460,17 +465,55 @@ const tracks = MUSIC_FILES.map((m) => ({ title: m.title, src: assetUrl(m.file) }
     cursor: pointer;
   }
   .mp-vol {
-    flex: 1;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.75rem;
+    min-width: 0;
+    margin-bottom: 0.6rem;
+    font-size: var(--step--1);
     color: var(--text-muted);
   }
   .mp-vol input {
-    flex: 1;
+    flex: 1 1 0;
     min-width: 0;
-    min-height: 2.5rem;
-    accent-color: var(--accent);
+    width: 100%;
+    height: 2.5rem;
+    margin: 0;
+    background: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+  }
+  .mp-vol input::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent) var(--v, 35%), var(--border-strong) var(--v, 35%));
+  }
+  .mp-vol input::-moz-range-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent) var(--v, 35%), var(--border-strong) var(--v, 35%));
+  }
+  .mp-vol input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-top: calc((6px - 1.1rem) / 2);
+    border: 2px solid var(--bg-elevated);
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .mp-vol input::-moz-range-thumb {
+    width: 0.9rem;
+    height: 0.9rem;
+    border: 2px solid var(--bg-elevated);
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .mp-vol input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
   .mp-note {
     color: var(--text-muted);
