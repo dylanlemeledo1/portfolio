@@ -29,6 +29,10 @@ const cursors = [
   { id: 'diamond', label: t('cursor.diamond'), icon: '◆' },
   { id: 'off', label: t('cursor.off'), icon: '∅' },
 ];
+const scenes = [
+  { id: 'mascot', label: t('scene.mascot') },
+  { id: 'knot', label: t('scene.knot') },
+];
 ---
 
 <div class="palette" data-palette-switcher>
@@ -58,6 +62,18 @@ const cursors = [
         </button>
       ))
     }
+    <div class="cursor-group scene-group" role="group" aria-label={t('scene.label')} data-scene-group hidden>
+      <p class="cursor-title" aria-hidden="true">{t('scene.label')}</p>
+      <div class="cursor-row">
+        {
+          scenes.map((c) => (
+            <button type="button" class="cursor-option scene-option" data-scene-option={c.id} aria-pressed="false">
+              {c.label}
+            </button>
+          ))
+        }
+      </div>
+    </div>
     <div class="cursor-group" role="group" aria-label={t('cursor.label')}>
       <p class="cursor-title" aria-hidden="true">{t('cursor.label')}</p>
       <div class="cursor-row">
@@ -113,6 +129,30 @@ const cursors = [
         refreshCursor();
       });
     });
+    // choix de la scène 3D : seulement sur la page d'accueil (la seule qui en a une)
+    var sceneGroup = wrap.querySelector('[data-scene-group]');
+    var sopts = wrap.querySelectorAll('[data-scene-option]');
+    function curScene() {
+      var v = null;
+      try { v = localStorage.getItem('scene'); } catch (e) {}
+      return v === 'knot' ? 'knot' : 'mascot';
+    }
+    function refreshScene() {
+      // le script est dans l'en-tête : on cherche la scène au moment d'ouvrir le menu
+      if (sceneGroup) sceneGroup.hidden = !document.querySelector('[data-hero-scene]');
+      var c = curScene();
+      sopts.forEach(function (o) {
+        o.setAttribute('aria-pressed', String(o.getAttribute('data-scene-option') === c));
+      });
+    }
+    sopts.forEach(function (o) {
+      o.addEventListener('click', function () {
+        var id = o.getAttribute('data-scene-option');
+        try { localStorage.setItem('scene', id); } catch (e) {}
+        window.dispatchEvent(new CustomEvent('scene-change', { detail: id }));
+        refreshScene();
+      });
+    });
     function apply(id) {
       if (VALID.indexOf(id) === -1) return;
       if (id === 'aurore') root.removeAttribute('data-palette');
@@ -125,6 +165,7 @@ const cursors = [
       refresh();
     }
     function setOpen(open) {
+      if (open) refreshScene();
       toggle.setAttribute('aria-expanded', String(open));
       menu.hidden = !open;
     }
@@ -148,6 +189,7 @@ const cursors = [
     });
     refresh();
     refreshCursor();
+    refreshScene();
   })();
 </script>
 
@@ -240,6 +282,13 @@ const cursors = [
     color: var(--text);
     font-size: 1.1rem;
     cursor: pointer;
+  }
+  .scene-option {
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+  .scene-group[hidden] {
+    display: none;
   }
   .cursor-option:hover {
     background: var(--bg-soft);

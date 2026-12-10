@@ -27,6 +27,9 @@
       return;
     }
 
+    // Scène affichée par défaut : 'mascot' (petit robot) ou 'knot' (nœud brillant).
+    // Le visiteur peut changer dans le menu palette ; son choix est mémorisé.
+    const DEFAULT_SCENE: 'mascot' | 'knot' = 'mascot';
     const THREE = await import('three');
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const root = document.documentElement;
@@ -67,6 +70,121 @@
       sats.push({ mesh: m, pivot, speed: 0.4 + i * 0.18 });
     }
 
+
+    // ---------- Mascotte : un petit robot « dev » (formes simples, 100 % code) ----------
+    const mascot = new THREE.Group();
+    mascot.scale.setScalar(0.8);
+    mascot.position.y = -0.1;
+    group.add(mascot);
+    const mHeadMat = new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.2 });
+    const mBodyMat = new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.15 });
+    const mTrimMat = new THREE.MeshStandardMaterial({ roughness: 0.3, metalness: 0.2 });
+    const mTipMat = new THREE.MeshStandardMaterial({ roughness: 0.2 });
+    const glow = new THREE.MeshBasicMaterial({ color: 0x8ff7ff });
+
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.7, 0.9, 8, 20), mBodyMat);
+    body.position.y = -1.0;
+    mascot.add(body);
+
+    // plaque « DL » sur le ventre
+    const cvs = document.createElement('canvas');
+    cvs.width = cvs.height = 128;
+    const c2 = cvs.getContext('2d')!;
+    c2.fillStyle = '#0b0b14';
+    c2.fillRect(0, 0, 128, 128);
+    c2.fillStyle = '#8ff7ff';
+    c2.font = 'bold 70px system-ui, sans-serif';
+    c2.textAlign = 'center';
+    c2.textBaseline = 'middle';
+    c2.fillText('DL', 64, 68);
+    const badge = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.62, 0.62),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cvs) })
+    );
+    badge.position.set(0, -0.95, 0.72);
+    mascot.add(badge);
+
+    // bras (pivot à l'épaule)
+    function makeArm(x: number) {
+      const pivot = new THREE.Group();
+      pivot.position.set(x, -0.5, 0);
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.6, 6, 12), mTrimMat);
+      arm.position.y = -0.45;
+      pivot.add(arm);
+      mascot.add(pivot);
+      return pivot;
+    }
+    const armL = makeArm(-0.95);
+    const armR = makeArm(0.95);
+
+    // ombre au sol
+    const shadow = new THREE.Mesh(
+      new THREE.CircleGeometry(1, 32),
+      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22 })
+    );
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.y = -2.2;
+    shadow.scale.set(1.1, 0.5, 1);
+    mascot.add(shadow);
+
+    // tête (suit la souris)
+    const head = new THREE.Group();
+    head.position.y = 1.0;
+    mascot.add(head);
+    const skull = new THREE.Mesh(new THREE.CapsuleGeometry(0.85, 1.1, 8, 24), mHeadMat);
+    skull.rotation.z = Math.PI / 2;
+    head.add(skull);
+    const visor = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 28, 18),
+      new THREE.MeshStandardMaterial({ color: 0x0b0b14, roughness: 0.15, metalness: 0.5 })
+    );
+    visor.scale.set(1.15, 0.62, 0.4);
+    visor.position.z = 0.6;
+    head.add(visor);
+    const eyes = new THREE.Group();
+    [-0.5, 0.5].forEach((x) => {
+      const e = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 12), glow);
+      e.position.set(x, 0.05, 0.98);
+      eyes.add(e);
+    });
+    head.add(eyes);
+    const smile = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.04, 8, 24, Math.PI), glow);
+    smile.rotation.z = Math.PI;
+    smile.position.set(0, -0.2, 0.99);
+    head.add(smile);
+    [-1.5, 1.5].forEach((x) => {
+      const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.3, 20), mTrimMat);
+      ear.rotation.z = Math.PI / 2;
+      ear.position.set(x, 0, 0);
+      head.add(ear);
+    });
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 10), mTrimMat);
+    stick.position.y = 1.1;
+    head.add(stick);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 12), mTipMat);
+    tip.position.y = 1.42;
+    head.add(tip);
+
+    function poseMascot(t: number, calmPose: boolean) {
+      const lim = (v: number, m: number) => Math.max(-m, Math.min(m, v));
+      head.rotation.y = lim(ty * 1.6, 0.6);
+      head.rotation.x = lim(tx * 1.2, 0.4);
+      eyes.position.x = lim(ty * 0.3, 0.12);
+      eyes.position.y = lim(-tx * 0.2, 0.08);
+      if (calmPose) {
+        armR.rotation.z = -2.4;
+        armL.rotation.z = 0.2;
+        eyes.scale.y = 1;
+        return;
+      }
+      mascot.position.y = -0.1 + Math.sin(t * 1.6) * 0.07;
+      armR.rotation.z = -2.3 + Math.sin(t * 5) * 0.3; // il fait coucou
+      armL.rotation.z = 0.2 + Math.sin(t * 1.6) * 0.04;
+      const k = t % 3.6;
+      eyes.scale.y = k > 3.45 ? 0.1 : 1; // clignement
+      tip.scale.setScalar(1 + Math.sin(t * 4) * 0.15);
+    }
+
     // Lumières (couleurs mises à jour avec la palette)
     scene.add(new THREE.AmbientLight(0xffffff, 0.55));
     const l1 = new THREE.PointLight(0xffffff, 60, 30);
@@ -89,6 +207,11 @@
       satMat[0].color.copy(a);
       satMat[1].color.copy(b);
       satMat[2].color.copy(c);
+      mHeadMat.color.copy(a);
+      mBodyMat.color.copy(b);
+      mTrimMat.color.copy(c);
+      mTipMat.color.copy(c);
+      mTipMat.emissive.copy(c).multiplyScalar(0.6);
     }
     applyColors();
     // changement de palette ou de thème → on recolore
@@ -152,16 +275,53 @@
     const stop = () => {
       dragging = false;
       wrap.classList.remove('is-grabbing');
+      if (calm && mode === 'mascot') {
+        spinX = 0;
+        spinY = 0;
+        render();
+      }
     };
     canvas.addEventListener('pointerup', stop);
     canvas.addEventListener('pointercancel', stop);
 
     const clock = new THREE.Clock();
+    let mode: 'mascot' | 'knot' = DEFAULT_SCENE;
+    try {
+      const saved = localStorage.getItem('scene');
+      if (saved === 'knot' || saved === 'mascot') mode = saved;
+    } catch {}
+    let t = 0;
     function render() {
-      group.rotation.x = spinX + tx * 0.6;
-      group.rotation.y = spinY + ty * 0.6;
+      if (mode === 'mascot') {
+        // la mascotte reste de face : on peut la faire pivoter, elle revient seule
+        group.rotation.x = Math.max(-0.6, Math.min(0.6, spinX));
+        group.rotation.y = Math.max(-1.3, Math.min(1.3, spinY));
+        poseMascot(t, calm);
+      } else {
+        group.rotation.x = spinX + tx * 0.6;
+        group.rotation.y = spinY + ty * 0.6;
+      }
       renderer.render(scene, camera);
     }
+    function applyMode() {
+      const m = mode === 'mascot';
+      mascot.visible = m;
+      core.visible = !m;
+      cage.visible = !m;
+      sats.forEach((s) => (s.pivot.visible = !m));
+      spinX = 0;
+      spinY = 0;
+      vx = 0;
+      vy = 0;
+    }
+    applyMode();
+    window.addEventListener('scene-change', (e) => {
+      const v = (e as CustomEvent).detail;
+      if (v !== 'knot' && v !== 'mascot') return;
+      mode = v;
+      applyMode();
+      render();
+    });
 
     // Image fixe si « réduire les animations »
     if (calm) {
@@ -197,8 +357,13 @@
         vx *= 0.94;
         vy *= 0.94;
       }
+      t += dt;
       spinX += vx * 0.6;
-      spinY += vy * 0.6 + dt * 0.18;
+      spinY += vy * 0.6 + (mode === 'knot' ? dt * 0.18 : 0);
+      if (mode === 'mascot' && !dragging) {
+        spinX *= 0.93;
+        spinY *= 0.93;
+      }
       boost *= 0.92;
       core.rotation.x += dt * (0.25 + boost);
       core.rotation.y += dt * (0.4 + boost * 1.5);
