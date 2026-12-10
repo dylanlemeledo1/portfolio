@@ -179,20 +179,29 @@
     width: 22px;
     height: 22px;
   }
-  /* losange : carré tourné (la propriété `rotate` n'écrase pas le transform du JS) */
+  /* losange : un carré tourné à l'intérieur du cercle (on ne tourne pas l'élément
+     lui-même, sinon sa position par rapport à la souris serait faussée) */
   html[data-cursor='diamond'] .cursor-ring {
+    border: none;
     border-radius: 0;
-    rotate: 45deg;
     width: 28px;
     height: 28px;
   }
+  html[data-cursor='diamond'] .cursor-ring::before {
+    content: '';
+    position: absolute;
+    inset: 15%;
+    border: 2px solid var(--accent);
+    rotate: 45deg;
+    transform-origin: center;
+  }
   html[data-cursor='diamond'] .cursor-dot {
     border-radius: 0;
-    rotate: 45deg;
   }
   html[data-cursor='diamond'].halo-link .cursor-ring {
     width: 42px;
     height: 42px;
+    background-color: transparent;
   }
   html[data-cursor='diamond'].halo-down .cursor-ring {
     width: 22px;
