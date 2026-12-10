@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aim Trainer</title>
+<style>
+  :root {
+    --bg: #07060f;
+    --panel: #120f24;
+    --line: #2a2450;
+    --text: #f2f0ff;
+    --muted: #b3acd9;
+    --pink: #ff3ea5;
+    --cyan: #19e6ff;
+    --yellow: #ffe14d;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body {
+    font: 15px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .wrap { width: min(100%, 760px); display: grid; gap: 12px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 1.25rem; letter-spacing: .08em; text-transform: uppercase; color: var(--cyan); text-shadow: 0 0 12px rgba(25,230,255,.6); }
+  .hud { display: flex; gap: 8px; flex-wrap: wrap; }
+  .stat { padding: 4px 10px; border: 1px solid var(--line); background: var(--panel); border-radius: 6px; min-width: 5rem; text-align: center; }
+  .stat b { display: block; font-size: 1.1rem; color: var(--yellow); font-variant-numeric: tabular-nums; }
+  .stat span { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .stage { position: relative; border: 2px solid var(--pink); border-radius: 8px; background: #0b0920; box-shadow: 0 0 24px rgba(255,62,165,.35); overflow: hidden; }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; touch-action: none; cursor: crosshair; }
+  .overlay { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 12px; padding: 16px; text-align: center; background: rgba(7,6,15,.82); }
+  .overlay[hidden] { display: none; }
+  .overlay h2 { margin: 0; font-size: 1.6rem; color: var(--pink); }
+  .overlay p { margin: 0; color: var(--muted); max-width: 30rem; }
+  .res { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: min(100%, 22rem); }
+  button { font: inherit; font-weight: 700; padding: .6rem 1.4rem; border: 2px solid var(--cyan); background: transparent; color: var(--cyan); border-radius: 6px; cursor: pointer; text-transform: uppercase; letter-spacing: .06em; }
+  button:hover { background: var(--cyan); color: #04121a; }
+  button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+  .tools { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: .85rem; }
+  .tools button { padding: .3rem .8rem; font-size: .8rem; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Aim Trainer</h1>
+    <div class="hud" aria-live="off">
+      <div class="stat"><b id="score">0</b><span>Score</span></div>
+      <div class="stat"><b id="time">30</b><span>Secondes</span></div>
+      <div class="stat"><b id="best">0</b><span>Record</span></div>
+    </div>
+  </header>
+
+  <div class="stage">
+    <canvas id="cv" width="800" height="500" role="img" aria-label="Zone de jeu : clique sur les cibles qui apparaissent"></canvas>
+    <div class="overlay" id="intro">
+      <h2>Entraîne ta visée</h2>
+      <p>Des cibles apparaissent et rétrécissent : clique dessus le plus vite possible. 30 secondes, plus tu es rapide, plus tu marques. Un jeu à la souris ou au doigt.</p>
+      <button type="button" id="start">Jouer</button>
+    </div>
+    <div class="overlay" id="end" hidden>
+      <h2>Terminé !</h2>
+      <div class="res" id="res"></div>
+      <p id="newbest" hidden>Nouveau record !</p>
+      <button type="button" id="again">Rejouer</button>
+    </div>
+  </div>
+
+  <div class="tools">
+    <span>Cibles touchées : <b id="hits">0</b></span>
+    <button type="button" id="snd" aria-pressed="true">Son : oui</button>
+  </div>
+</main>
+
+<script>
+(function () {
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var W = cv.width, H = cv.height;
+  var el = function (id) { return document.getElementById(id); };
+  var scoreEl = el('score'), timeEl = el('time'), bestEl = el('best'), hitsEl = el('hits');
+  var intro = el('intro'), end = el('end'), res = el('res'), newbest = el('newbest');
+  var sndBtn = el('snd');
+
+  var DURATION = 30000;
+  var best = 0;
+  try { best = parseInt(localStorage.getItem('aimBest') || '0', 10) || 0; } catch (e) {}
+  bestEl.textContent = best;
+
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var sound = true, ac = null;
+  function beep(f, d, type) {
+    if (!sound) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.08, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + d);
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + d);
+    } catch (e) {}
+  }
+  sndBtn.addEventListener('click', function () {
+    sound = !sound;
+    sndBtn.setAttribute('aria-pressed', String(sound));
+    sndBtn.textContent = 'Son : ' + (sound ? 'oui' : 'non');
+  });
+
+  var running = false, start = 0, target = null, score = 0, hits = 0, clicks = 0, expired = 0, reactions = [], fx = [];
+
+  function life() {
+    // la cible vit de plus en plus peu de temps : 1500 ms -> 800 ms
+    var p = Math.min(1, (performance.now() - start) / DURATION);
+    return 1500 - 700 * p;
+  }
+  function spawn() {
+    var R = 38;
+    target = {
+      x: R + Math.random() * (W - 2 * R),
+      y: R + Math.random() * (H - 2 * R),
+      R: R, born: performance.now(), life: life()
+    };
+  }
+  function begin() {
+    score = 0; hits = 0; clicks = 0; expired = 0; reactions = []; fx = [];
+    scoreEl.textContent = '0'; hitsEl.textContent = '0'; timeEl.textContent = '30';
+    intro.hidden = true; end.hidden = true;
+    running = true; start = performance.now();
+    spawn();
+    requestAnimationFrame(loop);
+  }
+  function finish() {
+    running = false; target = null;
+    var total = hits + (clicks - hits) + expired;
+    var acc = total ? Math.round((hits / total) * 100) : 0;
+    var avg = reactions.length ? Math.round(reactions.reduce(function (a, b) { return a + b; }, 0) / reactions.length) : 0;
+    res.innerHTML = '';
+    [['Score', score], ['Touchées', hits], ['Précision', acc + ' %'], ['Réaction moy.', avg ? avg + ' ms' : '-']].forEach(function (r) {
+      var d = document.createElement('div'); d.className = 'stat';
+      var b = document.createElement('b'); b.textContent = r[1];
+      var s = document.createElement('span'); s.textContent = r[0];
+      d.appendChild(b); d.appendChild(s); res.appendChild(d);
+    });
+    var isBest = score > best;
+    if (isBest) { best = score; bestEl.textContent = best; try { localStorage.setItem('aimBest', String(best)); } catch (e) {} }
+    newbest.hidden = !isBest;
+    end.hidden = false;
+    el('again').focus();
+    beep(isBest ? 880 : 330, 0.4, 'triangle');
+  }
+
+  function pos(e) {
+    var r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) };
+  }
+  cv.addEventListener('pointerdown', function (e) {
+    if (!running || !target) return;
+    e.preventDefault();
+    var p = pos(e), now = performance.now();
+    var dx = p.x - target.x, dy = p.y - target.y;
+    var rr = target.R * (1 - (now - target.born) / target.life);
+    clicks++;
+    if (dx * dx + dy * dy <= Math.max(rr, 10) * Math.max(rr, 10) + 100) {
+      var frac = 1 - (now - target.born) / target.life;
+      var pts = Math.round(100 + 100 * Math.max(0, frac));
+      score += pts; hits++;
+      reactions.push(Math.round(now - target.born));
+      fx.push({ x: target.x, y: target.y, t: now, txt: '+' + pts });
+      scoreEl.textContent = score; hitsEl.textContent = hits;
+      beep(520 + 400 * frac, 0.09, 'square');
+      spawn();
+    } else {
+      beep(150, 0.12, 'sawtooth');
+      fx.push({ x: p.x, y: p.y, t: now, txt: 'raté', miss: true });
+    }
+  });
+
+  function draw(now) {
+    ctx.clearRect(0, 0, W, H);
+    // grille néon
+    ctx.strokeStyle = 'rgba(25,230,255,0.10)'; ctx.lineWidth = 1;
+    for (var x = 0; x <= W; x += 50) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (var y = 0; y <= H; y += 50) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    if (target) {
+      var f = Math.max(0, 1 - (now - target.born) / target.life);
+      var r = Math.max(4, target.R * f);
+      ctx.shadowColor = '#ff3ea5'; ctx.shadowBlur = calm ? 0 : 18;
+      [[1, '#ff3ea5'], [0.62, '#ffffff'], [0.28, '#ff3ea5']].forEach(function (c) {
+        ctx.beginPath(); ctx.arc(target.x, target.y, r * c[0], 0, 7); ctx.fillStyle = c[1]; ctx.fill();
+      });
+      ctx.shadowBlur = 0;
+    }
+    ctx.font = 'bold 20px system-ui, sans-serif'; ctx.textAlign = 'center';
+    fx = fx.filter(function (o) { return now - o.t < 600; });
+    fx.forEach(function (o) {
+      var a = 1 - (now - o.t) / 600;
+      ctx.globalAlpha = a; ctx.fillStyle = o.miss ? '#b3acd9' : '#ffe14d';
+      ctx.fillText(o.txt, o.x, o.y - 30 - (calm ? 0 : (1 - a) * 24));
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  function loop(now) {
+    if (!running) { draw(now); return; }
+    var left = DURATION - (now - start);
+    if (left <= 0) { timeEl.textContent = '0'; draw(now); finish(); return; }
+    timeEl.textContent = Math.ceil(left / 1000);
+    if (target && now - target.born >= target.life) { expired++; fx.push({ x: target.x, y: target.y, t: now, txt: 'manqué', miss: true }); beep(120, 0.1, 'sawtooth'); spawn(); }
+    draw(now);
+    requestAnimationFrame(loop);
+  }
+
+  el('start').addEventListener('click', begin);
+  el('again').addEventListener('click', begin);
+  draw(performance.now());
+})();
+</script>
+</body>
+</html>

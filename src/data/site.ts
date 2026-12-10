@@ -235,4 +235,28 @@ export const PROJECTS = [
     play: 'games/attrape-balises/index.html',
     featured: false,
   },
+  {
+    id: 'aim-trainer',
+    title: 'Aim Trainer',
+    fr: {
+      description:
+        "Jeu d'entraînement à la visée en ambiance arcade néon : des cibles " +
+        "apparaissent et rétrécissent, il faut cliquer dessus le plus vite " +
+        "possible en 30 secondes. Score selon la rapidité, précision, " +
+        "temps de réaction moyen et record sauvegardé en local. " +
+        "100% JavaScript natif, jouable à la souris ou au doigt.",
+    },
+    en: {
+      description:
+        'An aim-training game in a neon arcade look: targets appear and shrink, ' +
+        'click them as fast as you can in 30 seconds. Score based on speed, ' +
+        'accuracy, average reaction time and a locally saved high score. ' +
+        '100% vanilla JavaScript, playable with a mouse or a finger.',
+    },
+    tech: ['JavaScript', 'Canvas API', 'Web Audio API'],
+    repo: '',
+    demo: '',
+    play: 'games/aim-trainer/index.html',
+    featured: false,
+  },
 ] as const;

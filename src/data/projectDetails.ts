@@ -163,4 +163,26 @@ export const PROJECT_DETAILS: Record<string, { fr: Detail; en: Detail }> = {
       appris: [],
     },
   },
+  'aim-trainer': {
+    fr: {
+      features: [
+        'Des cibles apparaissent et rétrécissent : il faut les toucher vite',
+        'Manche de 30 secondes, de plus en plus rapide',
+        'Score selon la rapidité, précision et temps de réaction moyen',
+        'Record sauvegardé en local',
+        '100 % JavaScript natif, jouable à la souris ou au doigt',
+      ],
+      appris: [],
+    },
+    en: {
+      features: [
+        'Targets appear and shrink: hit them fast',
+        '30-second round that gets faster',
+        'Score based on speed, accuracy and average reaction time',
+        'High score saved locally',
+        '100% vanilla JavaScript, playable with a mouse or a finger',
+      ],
+      appris: [],
+    },
+  },
 };

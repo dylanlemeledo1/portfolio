@@ -12,13 +12,13 @@ export const PERSO = [
     fr: {
       title: 'Jeux vidéo',
       text:
-        "Valorant sur PC, Cyberpunk 2077 sur Xbox Series S. J'ai aussi codé mes propres mini-jeux en JavaScript : Neon Void, Snake.py et Attrape-Balises.",
+        "Valorant sur PC, Cyberpunk 2077 sur Xbox Series S. J'ai aussi codé mes propres mini-jeux en JavaScript : Neon Void, Snake.py, Attrape-Balises et Aim Trainer.",
       linkText: 'Jouer à mes jeux',
     },
     en: {
       title: 'Video games',
       text:
-        'Valorant on PC, Cyberpunk 2077 on Xbox Series S. I also coded my own mini-games in JavaScript: Neon Void, Snake.py and Attrape-Balises.',
+        'Valorant on PC, Cyberpunk 2077 on Xbox Series S. I also coded my own mini-games in JavaScript: Neon Void, Snake.py, Attrape-Balises and Aim Trainer.',
       linkText: 'Play my games',
     },
     link: 'projets',
