@@ -169,9 +169,20 @@
       sats.forEach((s, i) => (s.pivot.rotation.z += i));
       render();
       wrap.classList.add('is-ready');
+      // En mode « calme » il n'y a qu'une image : si le navigateur libère la mémoire
+      // graphique (onglet en arrière-plan, GPU chargé…), on la redessine.
+      canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+      canvas.addEventListener('webglcontextrestored', render);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) render();
+      });
+      window.addEventListener('pageshow', render);
+      new IntersectionObserver(([en]) => en.isIntersecting && render(), { threshold: 0 }).observe(wrap);
       return;
     }
 
+    // contexte perdu (GPU chargé…) : on laisse le navigateur le restaurer, la boucle redessine ensuite
+    canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
     let visible = true;
     new IntersectionObserver(([en]) => (visible = en.isIntersecting), { threshold: 0 }).observe(wrap);
 
@@ -201,7 +212,8 @@
   }
 
   if (wrap) {
-    const go = () => start().catch(() => {});
+    // si le chargement échoue (réseau coupé un instant), on réessaie une fois
+    const go = () => start().catch(() => setTimeout(() => start().catch(() => {}), 2500));
     if ('requestIdleCallback' in window) (window as any).requestIdleCallback(go, { timeout: 1500 });
     else setTimeout(go, 300);
   }
