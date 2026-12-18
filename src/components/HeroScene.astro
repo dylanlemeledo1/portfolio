@@ -1,0 +1,439 @@
+---
+// Scène 3D interactive de l'accueil (Three.js), purement décorative.
+//  - un noyau « nœud » lumineux entouré d'une cage et de petits satellites ;
+//  - suit la souris, se fait attraper et tourner (glisser) avec de l'inertie ;
+//  - reprend automatiquement les couleurs de la palette choisie (clair/sombre inclus) ;
+//  - chargée seulement quand le navigateur est libre (le site s'affiche d'abord) ;
+//  - en pause hors écran / onglet caché ; image fixe si « réduire les animations »
+//    est activé ; rien du tout si WebGL n'est pas disponible.
+// Pour la retirer : supprime <HeroScene /> dans src/components/Hero.astro.
+---
+
+<div class="hero-scene" aria-hidden="true" data-hero-scene>
+  <canvas></canvas>
+</div>
+
+<script>
+  const wrap = document.querySelector<HTMLElement>('[data-hero-scene]');
+  const canvas = wrap?.querySelector('canvas') as HTMLCanvasElement | null;
+
+  async function start() {
+    if (!wrap || !canvas) return;
+    // WebGL disponible ?
+    try {
+      const probe = document.createElement('canvas');
+      if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) return;
+    } catch {
+      return;
+    }
+
+    // Scène affichée par défaut : 'mascot' (petit robot) ou 'knot' (nœud brillant).
+    // Le visiteur peut changer dans le menu palette ; son choix est mémorisé.
+    const DEFAULT_SCENE: 'mascot' | 'knot' = 'mascot';
+    const THREE = await import('three');
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const root = document.documentElement;
+
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 50);
+    camera.position.z = 7;
+
+    const group = new THREE.Group();
+    scene.add(group);
+
+    // Noyau : un nœud torique brillant
+    const core = new THREE.Mesh(
+      new THREE.TorusKnotGeometry(1, 0.32, 180, 24),
+      new THREE.MeshStandardMaterial({ roughness: 0.25, metalness: 0.35 })
+    );
+    group.add(core);
+
+    // Cage en fil de fer autour du noyau
+    const cage = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.9, 1),
+      new THREE.MeshBasicMaterial({ wireframe: true, transparent: true, opacity: 0.35 })
+    );
+    group.add(cage);
+
+    // Satellites en orbite (3 anneaux inclinés)
+    const sats: { mesh: any; pivot: any; speed: number }[] = [];
+    const satMat = [0, 1, 2].map(() => new THREE.MeshStandardMaterial({ roughness: 0.3 }));
+    for (let i = 0; i < 3; i++) {
+      const pivot = new THREE.Group();
+      pivot.rotation.set(i * 1.05, i * 0.7, i * 0.4);
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 20), satMat[i]);
+      m.position.x = 2.55 + i * 0.25;
+      pivot.add(m);
+      group.add(pivot);
+      sats.push({ mesh: m, pivot, speed: 0.4 + i * 0.18 });
+    }
+
+
+    // ---------- Mascotte : un petit robot « dev » (formes simples, 100 % code) ----------
+    const mascot = new THREE.Group();
+    mascot.scale.setScalar(0.8);
+    mascot.position.y = -0.1;
+    group.add(mascot);
+    const mHeadMat = new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.2 });
+    const mBodyMat = new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.15 });
+    const mTrimMat = new THREE.MeshStandardMaterial({ roughness: 0.3, metalness: 0.2 });
+    const mTipMat = new THREE.MeshStandardMaterial({ roughness: 0.2 });
+    const glow = new THREE.MeshBasicMaterial({ color: 0x8ff7ff });
+
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.7, 0.9, 8, 20), mBodyMat);
+    body.position.y = -1.0;
+    mascot.add(body);
+
+    // plaque « DL » sur le ventre
+    const cvs = document.createElement('canvas');
+    cvs.width = cvs.height = 128;
+    const c2 = cvs.getContext('2d')!;
+    c2.fillStyle = '#0b0b14';
+    c2.fillRect(0, 0, 128, 128);
+    c2.fillStyle = '#8ff7ff';
+    c2.font = 'bold 70px system-ui, sans-serif';
+    c2.textAlign = 'center';
+    c2.textBaseline = 'middle';
+    c2.fillText('DL', 64, 68);
+    const badge = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.62, 0.62),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cvs) })
+    );
+    badge.position.set(0, -0.95, 0.72);
+    mascot.add(badge);
+
+    // bras (pivot à l'épaule)
+    function makeArm(x: number) {
+      const pivot = new THREE.Group();
+      pivot.position.set(x, -0.5, 0);
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.6, 6, 12), mTrimMat);
+      arm.position.y = -0.45;
+      pivot.add(arm);
+      mascot.add(pivot);
+      return pivot;
+    }
+    const armL = makeArm(-0.95);
+    const armR = makeArm(0.95);
+
+    // ombre au sol
+    const shadow = new THREE.Mesh(
+      new THREE.CircleGeometry(1, 32),
+      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22 })
+    );
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.y = -2.2;
+    shadow.scale.set(1.1, 0.5, 1);
+    mascot.add(shadow);
+
+    // tête (suit la souris)
+    const head = new THREE.Group();
+    head.position.y = 1.0;
+    mascot.add(head);
+    const skull = new THREE.Mesh(new THREE.CapsuleGeometry(0.85, 1.1, 8, 24), mHeadMat);
+    skull.rotation.z = Math.PI / 2;
+    head.add(skull);
+    const visor = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 28, 18),
+      new THREE.MeshStandardMaterial({ color: 0x0b0b14, roughness: 0.15, metalness: 0.5 })
+    );
+    visor.scale.set(1.15, 0.62, 0.4);
+    visor.position.z = 0.6;
+    head.add(visor);
+    const eyes = new THREE.Group();
+    [-0.5, 0.5].forEach((x) => {
+      const e = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 12), glow);
+      e.position.set(x, 0.05, 0.98);
+      eyes.add(e);
+    });
+    head.add(eyes);
+    const smile = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.04, 8, 24, Math.PI), glow);
+    smile.rotation.z = Math.PI;
+    smile.position.set(0, -0.2, 0.99);
+    head.add(smile);
+    [-1.5, 1.5].forEach((x) => {
+      const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.3, 20), mTrimMat);
+      ear.rotation.z = Math.PI / 2;
+      ear.position.set(x, 0, 0);
+      head.add(ear);
+    });
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 10), mTrimMat);
+    stick.position.y = 1.1;
+    head.add(stick);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 12), mTipMat);
+    tip.position.y = 1.42;
+    head.add(tip);
+
+    function poseMascot(t: number, calmPose: boolean) {
+      const lim = (v: number, m: number) => Math.max(-m, Math.min(m, v));
+      head.rotation.y = lim(ty * 1.6, 0.6);
+      head.rotation.x = lim(tx * 1.2, 0.4);
+      eyes.position.x = lim(ty * 0.3, 0.12);
+      eyes.position.y = lim(-tx * 0.2, 0.08);
+      if (calmPose) {
+        armR.rotation.z = -2.4;
+        armL.rotation.z = 0.2;
+        eyes.scale.y = 1;
+        return;
+      }
+      mascot.position.y = -0.1 + Math.sin(t * 1.6) * 0.07;
+      armR.rotation.z = -2.3 + Math.sin(t * 5) * 0.3; // il fait coucou
+      armL.rotation.z = 0.2 + Math.sin(t * 1.6) * 0.04;
+      const k = t % 3.6;
+      eyes.scale.y = k > 3.45 ? 0.1 : 1; // clignement
+      tip.scale.setScalar(1 + Math.sin(t * 4) * 0.15);
+    }
+
+    // Lumières (couleurs mises à jour avec la palette)
+    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+    const l1 = new THREE.PointLight(0xffffff, 60, 30);
+    l1.position.set(4, 3, 5);
+    const l2 = new THREE.PointLight(0xffffff, 45, 30);
+    l2.position.set(-5, -2, 3);
+    scene.add(l1, l2);
+
+    function applyColors() {
+      const cs = getComputedStyle(document.body);
+      const get = (n: string, f: string) => cs.getPropertyValue(n).trim() || f;
+      const a = new THREE.Color(get('--accent', '#4f46e5'));
+      const b = new THREE.Color(get('--accent-2', '#a21caf'));
+      const c = new THREE.Color(get('--accent-3', '#c2410c'));
+      (core.material as any).color.copy(a);
+      (core.material as any).emissive.copy(a).multiplyScalar(0.18);
+      (cage.material as any).color.copy(b);
+      l1.color.copy(b);
+      l2.color.copy(c);
+      satMat[0].color.copy(a);
+      satMat[1].color.copy(b);
+      satMat[2].color.copy(c);
+      mHeadMat.color.copy(a);
+      mBodyMat.color.copy(b);
+      mTrimMat.color.copy(c);
+      mTipMat.color.copy(c);
+      mTipMat.emissive.copy(c).multiplyScalar(0.6);
+    }
+    applyColors();
+    // changement de palette ou de thème → on recolore
+    new MutationObserver(() => requestAnimationFrame(applyColors)).observe(root, {
+      attributes: true,
+      attributeFilter: ['data-theme', 'data-palette'],
+    });
+
+    function resize() {
+      const w = wrap!.clientWidth || 1;
+      const h = wrap!.clientHeight || 1;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.position.z = w / h < 0.9 ? 10 : 8.2;
+      camera.updateProjectionMatrix();
+    }
+    resize();
+    new ResizeObserver(resize).observe(wrap);
+
+    // Interaction : suivi souris + glisser avec inertie
+    let tx = 0;
+    let ty = 0; // inclinaison cible (souris)
+    let vx = 0;
+    let vy = 0; // vitesse de rotation (glisser)
+    let dragging = false;
+    let lx = 0;
+    let ly = 0;
+    let spinX = 0;
+    let spinY = 0;
+    let boost = 0; // petit coup d'accélération au clic
+
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType !== 'mouse') return;
+        tx = (e.clientY / window.innerHeight - 0.5) * 0.7;
+        ty = (e.clientX / window.innerWidth - 0.5) * 0.9;
+      },
+      { passive: true }
+    );
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      lx = e.clientX;
+      ly = e.clientY;
+      boost = 1;
+      canvas.setPointerCapture(e.pointerId);
+      wrap.classList.add('is-grabbing');
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      vy = (e.clientX - lx) * 0.01;
+      vx = (e.clientY - ly) * 0.01;
+      lx = e.clientX;
+      ly = e.clientY;
+      if (calm) {
+        spinY += vy;
+        spinX += vx;
+        render();
+      }
+    });
+    const stop = () => {
+      dragging = false;
+      wrap.classList.remove('is-grabbing');
+      if (calm && mode === 'mascot') {
+        spinX = 0;
+        spinY = 0;
+        render();
+      }
+    };
+    canvas.addEventListener('pointerup', stop);
+    canvas.addEventListener('pointercancel', stop);
+
+    const clock = new THREE.Clock();
+    let mode: 'mascot' | 'knot' = DEFAULT_SCENE;
+    try {
+      const saved = localStorage.getItem('scene');
+      if (saved === 'knot' || saved === 'mascot') mode = saved;
+    } catch {}
+    let t = 0;
+    function render() {
+      if (mode === 'mascot') {
+        // la mascotte reste de face : on peut la faire pivoter, elle revient seule
+        group.rotation.x = Math.max(-0.6, Math.min(0.6, spinX));
+        group.rotation.y = Math.max(-1.3, Math.min(1.3, spinY));
+        poseMascot(t, calm);
+      } else {
+        group.rotation.x = spinX + tx * 0.6;
+        group.rotation.y = spinY + ty * 0.6;
+      }
+      renderer.render(scene, camera);
+    }
+    function applyMode() {
+      const m = mode === 'mascot';
+      mascot.visible = m;
+      core.visible = !m;
+      cage.visible = !m;
+      sats.forEach((s) => (s.pivot.visible = !m));
+      spinX = 0;
+      spinY = 0;
+      vx = 0;
+      vy = 0;
+    }
+    applyMode();
+    window.addEventListener('scene-change', (e) => {
+      const v = (e as CustomEvent).detail;
+      if (v !== 'knot' && v !== 'mascot') return;
+      mode = v;
+      applyMode();
+      render();
+    });
+
+    // Image fixe si « réduire les animations »
+    if (calm) {
+      cage.rotation.set(0.4, 0.5, 0);
+      sats.forEach((s, i) => (s.pivot.rotation.z += i));
+      render();
+      wrap.classList.add('is-ready');
+      // En mode « calme » il n'y a qu'une image : si le navigateur libère la mémoire
+      // graphique (onglet en arrière-plan, GPU chargé…), on la redessine.
+      canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+      canvas.addEventListener('webglcontextrestored', render);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) render();
+      });
+      window.addEventListener('pageshow', render);
+      new IntersectionObserver(([en]) => en.isIntersecting && render(), { threshold: 0 }).observe(wrap);
+      return;
+    }
+
+    // contexte perdu (GPU chargé…) : on laisse le navigateur le restaurer, la boucle redessine ensuite
+    canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+    let visible = true;
+    new IntersectionObserver(([en]) => (visible = en.isIntersecting), { threshold: 0 }).observe(wrap);
+
+    function loop() {
+      requestAnimationFrame(loop);
+      if (!visible || document.hidden) {
+        clock.getDelta();
+        return;
+      }
+      const dt = Math.min(clock.getDelta(), 0.05);
+      if (!dragging) {
+        vx *= 0.94;
+        vy *= 0.94;
+      }
+      t += dt;
+      spinX += vx * 0.6;
+      spinY += vy * 0.6 + (mode === 'knot' ? dt * 0.18 : 0);
+      if (mode === 'mascot' && !dragging) {
+        spinX *= 0.93;
+        spinY *= 0.93;
+      }
+      boost *= 0.92;
+      core.rotation.x += dt * (0.25 + boost);
+      core.rotation.y += dt * (0.4 + boost * 1.5);
+      cage.rotation.y -= dt * 0.12;
+      cage.rotation.x += dt * 0.05;
+      sats.forEach((s) => (s.pivot.rotation.z += dt * s.speed));
+      render();
+    }
+    loop();
+    wrap.classList.add('is-ready');
+  }
+
+  if (wrap) {
+    // si le chargement échoue (réseau coupé un instant), on réessaie une fois
+    const go = () => start().catch(() => setTimeout(() => start().catch(() => {}), 2500));
+    if ('requestIdleCallback' in window) (window as any).requestIdleCallback(go, { timeout: 1500 });
+    else setTimeout(go, 300);
+  }
+</script>
+
+<style>
+  .hero-scene {
+    position: absolute;
+    z-index: 0;
+    inset-block: 0;
+    right: max(0px, calc((100% - var(--container)) / 2));
+    width: min(34vw, 30rem);
+    opacity: 0;
+    transition: opacity 0.9s ease;
+    pointer-events: none;
+    /* fondu sur les bords pour que la scène se fonde dans la page */
+    mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+    -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+  }
+  .hero-scene.is-ready {
+    opacity: 1;
+  }
+  .hero-scene canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: pan-y;
+  }
+  /* Grand écran : la scène est à droite du texte et on peut l'attraper */
+  @media (min-width: 64rem) and (hover: hover) {
+    .hero-scene {
+      z-index: 2;
+      pointer-events: auto;
+      cursor: grab;
+    }
+    .hero-scene.is-grabbing {
+      cursor: grabbing;
+    }
+  }
+  /* Petit écran : décor discret derrière le texte, sans gêner la lecture ni le scroll */
+  @media (max-width: 63.99rem) {
+    .hero-scene {
+      width: 100%;
+      inset-block: 0 auto;
+      height: 22rem;
+      right: 0;
+      pointer-events: none;
+    }
+    .hero-scene.is-ready {
+      opacity: 0.2;
+    }
+  }
+  @media print {
+    .hero-scene {
+      display: none;
+    }
+  }
+</style>
