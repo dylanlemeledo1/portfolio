@@ -1,0 +1,222 @@
+---
+import { SITE, SOCIALS } from '../data/site';
+import { useTranslations, pageUrl } from '../i18n/utils';
+import type { Lang } from '../i18n/ui';
+import Icon from './Icon.astro';
+import HeroScene from './HeroScene.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <HeroScene />
+  <div class="container hero-inner">
+    <p class="availability">
+      <span class="dot" aria-hidden="true"></span>
+      {t('hero.available')}
+    </p>
+
+    <p class="hero-greeting">{t('hero.greeting')}</p>
+    <h1 id="hero-title" class="hero-name">{SITE.name}</h1>
+    <p class="hero-role gradient-text">
+      <span class="visually-hidden">{t('hero.role')}</span>
+      <span
+        aria-hidden="true"
+        class="typed"
+        data-typed
+        data-phrases={JSON.stringify([t('hero.role'), t('hero.typed.1'), t('hero.typed.2')])}
+        >{t('hero.role')}</span
+      >
+    </p>
+    <p class="hero-tagline">{t('hero.tagline')}</p>
+
+    <div class="hero-cta">
+      <a class="btn btn-primary" href={pageUrl(lang, 'projets')}>
+        {t('hero.cta.projects')}
+        <Icon name="arrowRight" />
+      </a>
+      <a class="btn btn-secondary" href={pageUrl(lang, 'stage')}>{t('hero.cta.stage')}</a>
+      <a class="btn btn-secondary" href="#contact">{t('hero.cta.contact')}</a>
+    </div>
+
+    <ul class="hero-socials" role="list">
+      {
+        SOCIALS.map((s) => (
+          <li>
+            <a
+              class="icon-btn"
+              href={s.url}
+              aria-label={s.name}
+              title={s.name}
+              {...(s.icon !== 'mail'
+                ? { target: '_blank', rel: 'noopener noreferrer' }
+                : {})}
+            >
+              <Icon name={s.icon} />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<script is:inline>
+  // Le titre alterne entre plusieurs phrases, façon machine à écrire.
+  // Le vrai rôle reste lisible par les lecteurs d'écran (texte masqué ci-dessus).
+  // Avec « réduire les animations » : aucune animation, le titre reste fixe.
+  (function () {
+    var el = document.querySelector('[data-typed]');
+    if (!el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var phrases;
+    try {
+      phrases = JSON.parse(el.getAttribute('data-phrases'));
+    } catch (e) {
+      return;
+    }
+    if (!phrases || phrases.length < 2) return;
+    var i = 0; // phrase en cours
+    var n = phrases[0].length; // nombre de lettres affichées
+    var erasing = true; // on commence par effacer la 1re phrase
+    function tick() {
+      var delay;
+      if (erasing) {
+        n--;
+        delay = 28;
+        if (n <= 0) {
+          n = 0;
+          i = (i + 1) % phrases.length;
+          erasing = false;
+          delay = 350;
+        }
+      } else {
+        n++;
+        delay = 55;
+        if (n >= phrases[i].length) {
+          n = phrases[i].length;
+          erasing = true;
+          delay = 2200;
+        }
+      }
+      el.textContent = phrases[i].slice(0, n) || '\u200b';
+      setTimeout(tick, delay);
+    }
+    setTimeout(tick, 2600);
+  })();
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    padding-block: clamp(3.5rem, 2rem + 8vw, 8rem) var(--section-gap);
+  }
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+  }
+  /* même alignement que les sections ; le texte garde une largeur de lecture */
+  .hero-inner > * {
+    max-width: 40rem;
+  }
+
+  .availability {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-full);
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-bottom: 1.75rem;
+  }
+  .dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 60%, transparent);
+    animation: pulse 2.4s ease-out infinite;
+  }
+  @keyframes pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 55%, transparent);
+    }
+    70% {
+      box-shadow: 0 0 0 0.6rem transparent;
+    }
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+
+  .hero-greeting {
+    font-size: var(--step-1);
+    color: var(--text-muted);
+    margin-bottom: 0.25rem;
+  }
+  .hero-name {
+    font-size: var(--step-5);
+    letter-spacing: -0.03em;
+    margin-bottom: 0.5rem;
+  }
+  .hero-role {
+    font-size: var(--step-3);
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    width: fit-content;
+  }
+  .typed {
+    display: inline-block;
+    min-height: 1.25em;
+  }
+  .typed::after {
+    content: '';
+    display: inline-block;
+    width: 0.09em;
+    height: 0.95em;
+    margin-left: 0.08em;
+    vertical-align: -0.08em;
+    background: var(--accent-2);
+    animation: caret 1s steps(1) infinite;
+  }
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
+  @media (max-width: 40rem) {
+    .hero-role {
+      min-height: 2.5em;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .typed::after {
+      display: none;
+    }
+  }
+  .hero-tagline {
+    font-size: var(--step-1);
+    color: var(--text-muted);
+    max-width: 44ch;
+    margin-bottom: 2.25rem;
+  }
+
+  .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .hero-socials {
+    display: flex;
+    gap: 0.6rem;
+  }
+</style>
