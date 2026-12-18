@@ -1,0 +1,271 @@
+---
+// Ville néon en 3D (Three.js), purement décorative, pour la page « Projets » :
+//  - en faisant défiler la page, la caméra avance dans une avenue entre des immeubles ;
+//  - les couleurs viennent de la palette choisie (clair/sombre inclus) et suivent ses changements ;
+//  - chargée seulement quand le navigateur est libre ; en pause quand l'onglet est caché ;
+//  - image fixe (aucun mouvement) si « réduire les animations » est activé ;
+//  - rien du tout si WebGL n'est pas disponible ; masquée à l'impression.
+// Pour la retirer : supprime <CityScroll /> dans src/pages/projets.astro et src/pages/en/projets.astro.
+---
+
+<div class="city-scene" aria-hidden="true" data-city-scene>
+  <canvas></canvas>
+</div>
+
+<script>
+  const wrap = document.querySelector<HTMLElement>('[data-city-scene]');
+  const canvas = wrap?.querySelector('canvas') as HTMLCanvasElement | null;
+
+  async function start() {
+    if (!wrap || !canvas) return;
+    try {
+      const probe = document.createElement('canvas');
+      if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) return;
+    } catch {
+      return;
+    }
+
+    const THREE = await import('three');
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const small = window.matchMedia('(max-width: 700px)').matches;
+    const root = document.documentElement;
+
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !small });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1 : 1.5));
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 400);
+
+    // --- couleurs de la palette ---------------------------------------------
+    function css(name: string, fallback: string) {
+      const v = getComputedStyle(root).getPropertyValue(name).trim();
+      return v || fallback;
+    }
+    function col(name: string, fallback: string) {
+      try {
+        return new THREE.Color(css(name, fallback));
+      } catch {
+        return new THREE.Color(fallback);
+      }
+    }
+
+    // --- texture de fenêtres (fond sombre, fenêtres allumées en blanc) --------
+    function windowsTexture() {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 128;
+      const g = c.getContext('2d')!;
+      g.fillStyle = '#12141f';
+      g.fillRect(0, 0, 64, 128);
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 8; x++) {
+          const on = Math.random() < 0.42;
+          g.fillStyle = on ? (Math.random() < 0.25 ? '#ffffff' : '#9aa0c0') : '#1b1e2e';
+          g.fillRect(x * 8 + 2, y * 8 + 2, 4, 5);
+        }
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.magFilter = THREE.NearestFilter;
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+    const baseTex = windowsTexture();
+
+    // --- immeubles ---------------------------------------------------------------
+    type Tinted = { mat: any; idx: number };
+    const tinted: Tinted[] = [];
+    const city = new THREE.Group();
+    scene.add(city);
+
+    const step = small ? [12, 18] : [6, 11];
+    const END = -270;
+    for (let z = 24; z > END; z -= step[0] + Math.random() * (step[1] - step[0])) {
+      for (const side of [-1, 1]) {
+        const w = 4 + Math.random() * 6;
+        const d = 5 + Math.random() * 5;
+        const h = 6 + Math.pow(Math.random(), 1.6) * 34;
+        const x = side * (6.5 + w / 2 + Math.random() * 9);
+        const tex = baseTex.clone();
+        tex.needsUpdate = true;
+        tex.repeat.set(Math.max(1, Math.round(w / 3)), Math.max(1, Math.round(h / 7)));
+        const idx = Math.floor(Math.random() * 3);
+        const mat = new THREE.MeshBasicMaterial({ map: tex });
+        const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        b.position.set(x, h / 2, z);
+        city.add(b);
+        tinted.push({ mat, idx });
+
+        // enseigne néon : fine barre lumineuse au sommet ou sur la façade
+        if (Math.random() < 0.7) {
+          const sIdx = Math.floor(Math.random() * 3);
+          const sMat = new THREE.MeshBasicMaterial({ toneMapped: false });
+          const vertical = Math.random() < 0.4;
+          const geo = vertical
+            ? new THREE.BoxGeometry(0.35, Math.min(h * 0.6, 12), 0.35)
+            : new THREE.BoxGeometry(w + 0.3, 0.35, d + 0.3);
+          const s = new THREE.Mesh(geo, sMat);
+          s.position.set(
+            vertical ? x - side * (w / 2 + 0.2) : x,
+            vertical ? h * 0.55 : h + 0.15,
+            z + (vertical ? d / 2 : 0)
+          );
+          city.add(s);
+          tinted.push({ mat: sMat, idx: sIdx });
+        }
+      }
+    }
+
+    // --- sol : grille de l'avenue ------------------------------------------------
+    const gridMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.55 });
+    const pts: number[] = [];
+    for (let z = 30; z > END; z -= 6) pts.push(-60, 0.02, z, 60, 0.02, z);
+    for (let x = -60; x <= 60; x += 6) pts.push(x, 0.02, 30, x, 0.02, END);
+    const gridGeo = new THREE.BufferGeometry();
+    gridGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    scene.add(new THREE.LineSegments(gridGeo, gridMat));
+
+    // lignes lumineuses sur les bords de la route
+    const edgeMat = new THREE.MeshBasicMaterial({ toneMapped: false });
+    for (const x of [-6, 6]) {
+      const e = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.05, 320), edgeMat);
+      e.position.set(x, 0.06, -120);
+      scene.add(e);
+    }
+
+    // --- soleil / lueur à l'horizon ---------------------------------------------
+    const sunMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.85, fog: false });
+    const sun = new THREE.Mesh(new THREE.CircleGeometry(46, 48), sunMat);
+    sun.position.set(0, 26, END - 20);
+    scene.add(sun);
+
+    // --- couleurs (relues quand la palette change) ------------------------------------
+    function recolor() {
+      const bg = col('--bg', '#0a0a12');
+      const pal = [col('--accent', '#fcee0a'), col('--accent-2', '#00f0ff'), col('--accent-3', '#ff2a6d')];
+      scene.fog = new THREE.Fog(bg, 18, 150);
+      const dark = root.dataset.theme === 'dark';
+      tinted.forEach((t) => {
+        // façades : teinte douce de la palette ; enseignes : couleur vive
+        if (t.mat.map) t.mat.color.copy(pal[t.idx]).lerp(new THREE.Color('#ffffff'), dark ? 0.55 : 0.25);
+        else t.mat.color.copy(pal[t.idx]);
+      });
+      gridMat.color.copy(pal[1]);
+      edgeMat.color.copy(pal[0]);
+      sunMat.color.copy(pal[2]);
+    }
+    recolor();
+
+    // --- caméra liée au défilement ----------------------------------------------------
+    let target = 0.0;
+    let current = 0.0;
+    function progress() {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      return max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    }
+    function place(p: number) {
+      const z = -p * 210;
+      camera.position.set(Math.sin(p * 6.2) * 1.8, 3 + p * 3.5, z);
+      camera.lookAt(camera.position.x * 0.5, 5 + p * 2, z - 30);
+    }
+    function resize() {
+      const w = wrap!.clientWidth || window.innerWidth;
+      const h = wrap!.clientHeight || window.innerHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    function render() {
+      place(current);
+      renderer.render(scene, camera);
+    }
+    resize();
+    window.addEventListener('resize', () => {
+      resize();
+      render();
+    });
+
+    // la palette ou le mode clair/sombre changent : on recolore
+    new MutationObserver(() => {
+      recolor();
+      render();
+    }).observe(root, { attributes: true, attributeFilter: ['data-palette', 'data-theme'] });
+
+    canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+    canvas.addEventListener('webglcontextrestored', render);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) render();
+    });
+    window.addEventListener('pageshow', render);
+
+    // Image fixe si « réduire les animations »
+    if (calm) {
+      current = 0.35;
+      render();
+      wrap.classList.add('is-ready');
+      return;
+    }
+
+    target = current = progress();
+    window.addEventListener('scroll', () => (target = progress()), { passive: true });
+    let last = performance.now();
+    function loop(now: number) {
+      requestAnimationFrame(loop);
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      if (document.hidden) return;
+      const diff = target - current;
+      if (Math.abs(diff) < 0.00005) return; // rien ne bouge : on ne redessine pas
+      current += diff * (1 - Math.pow(0.0005, dt));
+      render();
+    }
+    render();
+    requestAnimationFrame(loop);
+    wrap.classList.add('is-ready');
+  }
+
+  if (wrap) {
+    const go = () => start().catch(() => setTimeout(() => start().catch(() => {}), 2500));
+    if ('requestIdleCallback' in window) (window as any).requestIdleCallback(go, { timeout: 1500 });
+    else setTimeout(go, 300);
+  }
+</script>
+
+<style>
+  .city-scene {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1s ease;
+    /* on garde le centre plus discret pour que le texte reste lisible */
+    mask-image: linear-gradient(to bottom, transparent 0, #000 18%, #000 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18%, #000 100%);
+  }
+  /* plus discrète en mode clair, où le texte est sombre sur fond clair */
+  .city-scene.is-ready {
+    opacity: 0.3;
+  }
+  :global(:root[data-theme='dark']) .city-scene.is-ready {
+    opacity: 0.45;
+  }
+  .city-scene canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  /* l'en-tête de la page garde un fond doux : le texte reste lisible sur la ville */
+  :global(body:has([data-city-scene]) #projects header) {
+    margin-inline: -0.75rem;
+    padding: 1rem 0.75rem 1.25rem;
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  @media print {
+    .city-scene {
+      display: none;
+    }
+  }
+</style>

@@ -21,6 +21,8 @@ const options = [
   { id: 'retro', label: t('palette.retro'), dots: ['#0a246a', '#d4d0c8', '#0b4f9c'] },
   { id: 'gamer', label: t('palette.gamer'), dots: ['#ff3b5c', '#0b0b10', '#00e5ff'] },
   { id: 'chess', label: t('palette.chess'), dots: ['#2e6b34', '#f3ead7', '#7a4a1d'] },
+  { id: 'cyber', label: t('palette.cyber'), dots: ['#fcee0a', '#0a0a12', '#00f0ff'] },
+  { id: 'miami', label: t('palette.miami'), dots: ['#ff5fae', '#1a0a2e', '#2de2e6'] },
 ];
 const cursors = [
   { id: 'circle', label: t('cursor.circle'), icon: '◯' },
@@ -97,7 +99,7 @@ const scenes = [
     var toggle = wrap.querySelector('.palette-toggle');
     var menu = wrap.querySelector('.palette-menu');
     var options = wrap.querySelectorAll('[data-palette-option]');
-    var VALID = ['aurore', 'neon', 'sunset', 'editorial', 'retro', 'gamer', 'chess'];
+    var VALID = ['aurore', 'neon', 'sunset', 'editorial', 'retro', 'gamer', 'chess', 'cyber', 'miami'];
 
     function current() {
       return root.getAttribute('data-palette') || 'aurore';
@@ -211,6 +213,18 @@ const scenes = [
   }
   .palette-menu[hidden] {
     display: none;
+  }
+  /* petit écran : le menu occupe la largeur de l'écran au lieu de dépasser à gauche */
+  @media (max-width: 34rem) {
+    .palette-menu {
+      position: fixed;
+      top: 4.4rem;
+      left: 0.5rem;
+      right: 0.5rem;
+      min-width: 0;
+      max-height: calc(100dvh - 5.4rem);
+      overflow-y: auto;
+    }
   }
   .palette-option {
     display: flex;
