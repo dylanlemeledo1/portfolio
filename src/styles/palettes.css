@@ -507,3 +507,160 @@
     border-radius: 0;
   }
 }
+
+/* ==========================================================================
+   NÉON CYBER (nuit, jaune électrique, cyan, rose ; angles vifs)
+   Style simplement inspiré d'une ambiance « ville futuriste » : aucun logo,
+   aucun nom ni police de jeu. Contrastes texte/fond vérifiés (WCAG AA >= 4,5:1).
+   Pour l'enlever : supprime ce bloc, l'option « cyber » de PaletteSwitcher.astro,
+   la clé 'palette.cyber' de ui.ts et la valeur 'cyber' dans BaseLayout.astro.
+   ========================================================================== */
+@media screen {
+  :root[data-palette='cyber']:not([data-theme='dark']),
+  :root[data-palette='cyber']:not([data-theme='dark']) body {
+    --bg: #f7f6ec;
+    --bg-soft: #ecebdc;
+    --bg-elevated: #ffffff;
+    --text: #0a0a14;
+    --text-muted: #464654;
+    --text-faint: #5a5a68;
+    --border: #d4d3c2;
+    --border-strong: #0a0a14;
+    --accent: #a3004f;
+    --accent-hover: #7d003c;
+    --accent-contrast: #ffffff;
+    --accent-soft: #fde0ec;
+    --accent-2: #006b78;
+    --accent-3: #7a5c00;
+    --gradient: linear-gradient(135deg, #a3004f 0%, #006b78 100%);
+    --shadow: 3px 3px 0 rgba(10, 10, 20, 0.85);
+    --shadow-lg: 6px 6px 0 rgba(10, 10, 20, 0.85);
+    --halo-strength: 14%;
+  }
+  :root[data-palette='cyber'][data-theme='dark'],
+  :root[data-palette='cyber'][data-theme='dark'] body {
+    --bg: #0a0a12;
+    --bg-soft: #11111c;
+    --bg-elevated: #171724;
+    --text: #f4f4ff;
+    --text-muted: #b6b6cc;
+    --text-faint: #9a9ab4;
+    --border: #2a2a40;
+    --border-strong: #fcee0a;
+    --accent: #fcee0a;
+    --accent-hover: #fff566;
+    --accent-contrast: #0a0a12;
+    --accent-soft: #242000;
+    --accent-2: #00f0ff;
+    --accent-3: #ff2a6d;
+    --gradient: linear-gradient(135deg, #fcee0a 0%, #00f0ff 55%, #ff2a6d 100%);
+    --shadow: 3px 3px 0 rgba(252, 238, 10, 0.45);
+    --shadow-lg: 6px 6px 0 rgba(252, 238, 10, 0.45);
+    --halo-strength: 42%;
+  }
+  :root[data-palette='cyber'],
+  :root[data-palette='cyber'] body {
+    --radius: 2px;
+    --radius-sm: 2px;
+    --radius-full: 2px;
+  }
+  :root[data-palette='cyber']
+    :is(
+      .project-card,
+      .cert-card,
+      .skill-card,
+      .competence-card,
+      .veille-card,
+      .about-card,
+      .formation-list li,
+      .marquee
+    ) {
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    box-shadow: var(--shadow);
+  }
+  :root[data-palette='cyber'] .palette-menu {
+    border: 2px solid var(--accent);
+    box-shadow: var(--shadow-lg);
+  }
+  :root[data-palette='cyber'] :is(.btn, .present-btn) {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+  }
+  :root[data-palette='cyber'] .section-title {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding-left: 0.9rem;
+    border-left: 6px solid var(--accent);
+  }
+  :root[data-palette='cyber'] .section-title::after {
+    border-radius: 0;
+  }
+  :root[data-palette='cyber'] .chip,
+  :root[data-palette='cyber'] .tl-dot,
+  :root[data-palette='cyber'] .tl::before,
+  :root[data-palette='cyber'] .cursor-ring,
+  :root[data-palette='cyber'] .cursor-dot {
+    border-radius: 0;
+  }
+}
+
+/* ==========================================================================
+   MIAMI (violet nuit, rose, orange, turquoise ; coucher de soleil)
+   Style simplement inspiré d'une ambiance « plage au coucher du soleil » :
+   aucun logo, aucun nom ni police de jeu. Contrastes WCAG AA >= 4,5:1.
+   Pour l'enlever : supprime ce bloc, l'option « miami » de PaletteSwitcher.astro,
+   la clé 'palette.miami' de ui.ts et la valeur 'miami' dans BaseLayout.astro.
+   ========================================================================== */
+@media screen {
+  :root[data-palette='miami']:not([data-theme='dark']),
+  :root[data-palette='miami']:not([data-theme='dark']) body {
+    --bg: #fff3ea;
+    --bg-soft: #ffe4d2;
+    --bg-elevated: #ffffff;
+    --text: #2a0a3a;
+    --text-muted: #54386a;
+    --text-faint: #6a4f7e;
+    --border: #f0cdb8;
+    --border-strong: #2a0a3a;
+    --accent: #b3125f;
+    --accent-hover: #8c0d4a;
+    --accent-contrast: #ffffff;
+    --accent-soft: #ffdcec;
+    --accent-2: #00707c;
+    --accent-3: #a0400a;
+    --gradient: linear-gradient(135deg, #b3125f 0%, #a0400a 55%, #00707c 100%);
+    --shadow: 0 6px 18px rgba(179, 18, 95, 0.18);
+    --shadow-lg: 0 12px 32px rgba(179, 18, 95, 0.24);
+    --halo-strength: 20%;
+  }
+  :root[data-palette='miami'][data-theme='dark'],
+  :root[data-palette='miami'][data-theme='dark'] body {
+    --bg: #1a0a2e;
+    --bg-soft: #231040;
+    --bg-elevated: #2d1654;
+    --text: #fff1f7;
+    --text-muted: #d8c3ea;
+    --text-faint: #bba3d4;
+    --border: #46266f;
+    --border-strong: #ff5fae;
+    --accent: #ff5fae;
+    --accent-hover: #ff8cc4;
+    --accent-contrast: #1a0a2e;
+    --accent-soft: #3a0f3a;
+    --accent-2: #2de2e6;
+    --accent-3: #ffb15c;
+    --gradient: linear-gradient(135deg, #ff5fae 0%, #ffb15c 55%, #2de2e6 100%);
+    --shadow: 0 6px 22px rgba(255, 95, 174, 0.28);
+    --shadow-lg: 0 12px 36px rgba(255, 95, 174, 0.36);
+    --halo-strength: 40%;
+  }
+  :root[data-palette='miami'] .section-title::after {
+    background: var(--gradient);
+  }
+  :root[data-palette='miami'] :is(.btn, .present-btn) {
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+}
